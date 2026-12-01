@@ -2,6 +2,6 @@
 
 ///|
 pub fn get_stdin() -> @streams.InputStream {
-  let result : Int = wasmImportGetStdin()
+  let result : Int32 = wasmImportGetStdin()
   return @streams.InputStream::InputStream(result)
 }

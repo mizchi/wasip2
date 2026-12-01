@@ -1,0 +1,20 @@
+warnings = "-44"
+
+import {
+  "mizchi/wasip2",
+  "mizchi/wasip2/stdio",
+  "mizchi/wasip2/async",
+  "mizchi/wasip2/async/cond_var",
+  "mizchi/wasip2/async/aqueue",
+  "mizchi/wasip2/async/io",
+  "mizchi/wasip2/http",
+  "mizchi/wasip2/fs",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "wasm"
+
+options(
+  link: { "wasm": { "export-memory-name": "memory", "heap-start-address": 16 } },
+)

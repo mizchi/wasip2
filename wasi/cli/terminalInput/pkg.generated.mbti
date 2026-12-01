@@ -1,19 +1,15 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/cli/terminalInput"
+package "mizchi/wasip2/wasi/cli/terminalInput"
 
 // Values
 
 // Errors
 
 // Types and methods
-pub(all) struct TerminalInput(Int)
+#derive(Eq, Show)
+pub(all) struct TerminalInput(Int32)
 pub fn TerminalInput::drop(Self) -> Unit
-#deprecated
-pub fn TerminalInput::inner(Self) -> Int
-pub impl Eq for TerminalInput
-pub impl Show for TerminalInput
 
 // Type aliases
 
 // Traits
-

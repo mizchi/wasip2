@@ -2,6 +2,6 @@
 
 ///|
 pub fn instance_network() -> @network.Network {
-  let result : Int = wasmImportInstanceNetwork()
+  let result : Int32 = wasmImportInstanceNetwork()
   return @network.Network::Network(result)
 }

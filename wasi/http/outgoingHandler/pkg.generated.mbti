@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/http/outgoingHandler"
+package "mizchi/wasip2/wasi/http/outgoingHandler"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/http/types"
-)
+import {
+  "mizchi/wasip2/wasi/http/types",
+}
 
 // Values
 pub fn handle(@types.OutgoingRequest, @types.RequestOptions?) -> Result[@types.FutureIncomingResponse, @types.ErrorCode]
@@ -15,4 +15,3 @@ pub fn handle(@types.OutgoingRequest, @types.RequestOptions?) -> Result[@types.F
 // Type aliases
 
 // Traits
-

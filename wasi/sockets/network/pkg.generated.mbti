@@ -1,14 +1,15 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/sockets/network"
+package "mizchi/wasip2/wasi/sockets/network"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/io/error"
-)
+import {
+  "mizchi/wasip2/wasi/io/error",
+}
 
 // Values
 pub fn network_error_code(@error.Error_) -> ErrorCode?
 
 // Errors
+#derive(Eq, Show)
 pub(all) suberror ErrorCode {
   UNKNOWN
   ACCESS_DENIED
@@ -32,59 +33,48 @@ pub(all) suberror ErrorCode {
   TEMPORARY_RESOLVER_FAILURE
   PERMANENT_RESOLVER_FAILURE
 }
-pub fn ErrorCode::from(Int) -> Self
-pub fn ErrorCode::ordinal(Self) -> Int
-pub impl Eq for ErrorCode
-pub impl Show for ErrorCode
+pub fn ErrorCode::from(Int32) -> Self
+pub fn ErrorCode::ordinal(Self) -> Int32
 
 // Types and methods
+#derive(Eq, Show)
 pub(all) enum IpAddress {
   Ipv4((Byte, Byte, Byte, Byte))
-  Ipv6((UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt))
+  Ipv6((UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32))
 }
-pub impl Eq for IpAddress
-pub impl Show for IpAddress
 
+#derive(Eq, Show)
 pub(all) enum IpAddressFamily {
   IPV4
   IPV6
 }
-pub fn IpAddressFamily::from(Int) -> Self
-pub fn IpAddressFamily::ordinal(Self) -> Int
-pub impl Eq for IpAddressFamily
-pub impl Show for IpAddressFamily
+pub fn IpAddressFamily::from(Int32) -> Self
+pub fn IpAddressFamily::ordinal(Self) -> Int32
 
+#derive(Eq, Show)
 pub(all) enum IpSocketAddress {
   Ipv4(Ipv4SocketAddress)
   Ipv6(Ipv6SocketAddress)
 }
-pub impl Eq for IpSocketAddress
-pub impl Show for IpSocketAddress
 
+#derive(Eq, Show)
 pub(all) struct Ipv4SocketAddress {
-  port : UInt
+  port : UInt32
   address : (Byte, Byte, Byte, Byte)
 }
-pub impl Eq for Ipv4SocketAddress
-pub impl Show for Ipv4SocketAddress
 
+#derive(Eq, Show)
 pub(all) struct Ipv6SocketAddress {
-  port : UInt
-  flow_info : UInt
-  address : (UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt)
-  scope_id : UInt
+  port : UInt32
+  flow_info : UInt32
+  address : (UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32)
+  scope_id : UInt32
 }
-pub impl Eq for Ipv6SocketAddress
-pub impl Show for Ipv6SocketAddress
 
-pub(all) struct Network(Int)
+#derive(Eq, Show)
+pub(all) struct Network(Int32)
 pub fn Network::drop(Self) -> Unit
-#deprecated
-pub fn Network::inner(Self) -> Int
-pub impl Eq for Network
-pub impl Show for Network
 
 // Type aliases
 
 // Traits
-

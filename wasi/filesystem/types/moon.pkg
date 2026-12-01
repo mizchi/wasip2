@@ -1,0 +1,14 @@
+warnings = "-44"
+
+import {
+  "mizchi/wasip2/wasi/clocks/wallClock",
+  "mizchi/wasip2/wasi/io/error",
+  "mizchi/wasip2/wasi/io/streams",
+}
+
+options(
+  targets: {
+    "ffi.mbt": [ "wasm-gc", "wasm" ],
+    "top.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

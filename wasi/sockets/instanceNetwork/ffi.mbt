@@ -2,4 +2,4 @@
 
 ///|
 #doc(hidden)
-fn wasmImportInstanceNetwork() -> Int = "wasi:sockets/instance-network@0.2.9" "instance-network"
+fn wasmImportInstanceNetwork() -> Int32 = "wasi:sockets/instance-network@0.2.9" "instance-network"

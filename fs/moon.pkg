@@ -1,0 +1,13 @@
+import {
+  "mizchi/wasip2/async/io",
+  "mizchi/wasip2/async/semaphore",
+  "mizchi/wasip2/wasi/filesystem/types",
+  "mizchi/wasip2/wasi/filesystem/preopens",
+  "mizchi/wasip2/wasi/clocks/wallClock",
+  "mizchi/wasip2/async",
+  "moonbitlang/core/cmp",
+}
+
+options(
+  targets: { "fs.mbt": [ "wasm-gc", "wasm" ] },
+)

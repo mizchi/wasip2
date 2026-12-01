@@ -2,22 +2,22 @@
 
 ///|
 #doc(hidden)
-fn wasmImportGetTerminalStdout(p0 : Int) = "wasi:cli/terminal-stdout@0.2.9" "get-terminal-stdout"
+fn wasmImportGetTerminalStdout(p0 : Int32) = "wasi:cli/terminal-stdout@0.2.9" "get-terminal-stdout"
 
 ///|
-extern "wasm" fn mbt_ffi_free(position : Int) =
+extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 i32.const 8 i32.sub call $moonbit.decref)
 
 ///|
-extern "wasm" fn mbt_ffi_load8_u(offset : Int) -> Int =
+extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load8_u)
 
 ///|
-extern "wasm" fn mbt_ffi_load32(offset : Int) -> Int =
+extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load)
 
 ///|
-extern "wasm" fn mbt_ffi_malloc(size : Int) -> Int =
+extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
   #|(func (param i32) (result i32) (local i32)
   #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
   #| local.tee 1 i32.const 0 call $moonbit.init_array8

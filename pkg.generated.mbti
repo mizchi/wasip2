@@ -1,8 +1,8 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2"
+package "mizchi/wasip2"
 
 // Values
-pub async fn sleep(Int) -> Unit
+pub async fn sleep(Int32) -> Unit
 
 // Errors
 
@@ -11,4 +11,3 @@ pub async fn sleep(Int) -> Unit
 // Type aliases
 
 // Traits
-

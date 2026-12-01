@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/cmp",
+  "mizchi/wasip2/internal/ev",
+  "mizchi/wasip2/wasi/http/types",
+  "mizchi/wasip2/wasi/http/outgoingHandler",
+  "mizchi/wasip2/wasi/io/streams",
+}
+
+options(
+  targets: { "http.mbt": [ "wasm-gc", "wasm" ] },
+)

@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/deque",
+  "mizchi/wasip2/internal/ev",
+}
+
+options(
+  targets: { "semaphore.mbt": [ "wasm-gc", "wasm" ] },
+)

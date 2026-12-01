@@ -1,5 +1,6 @@
 // Tests for Backend configuration
 
+///|
 test "sandbox mode" {
   let config = RuntimeConfig::sandbox()
   assert_true(config.is_sandbox())
@@ -7,6 +8,7 @@ test "sandbox mode" {
   assert_true(config.get_fs() is Some(_))
 }
 
+///|
 test "sandbox with custom fs" {
   let fs = MemFS::new()
   fs.write_string("/test.txt", "hello")
@@ -20,6 +22,7 @@ test "sandbox with custom fs" {
   }
 }
 
+///|
 test "native mode" {
   let config = RuntimeConfig::native()
   assert_true(config.is_native())
@@ -27,6 +30,7 @@ test "native mode" {
   assert_true(config.get_fs() is None)
 }
 
+///|
 test "with_config sandbox" {
   let config = RuntimeConfig::sandbox()
   let ctx = PosixContext::with_config(config)
@@ -36,6 +40,7 @@ test "with_config sandbox" {
   assert_eq(ctx.getcwd(), "/")
 }
 
+///|
 test "with_config custom fs" {
   let fs = MemFS::new()
   fs.mkdir("/custom")
@@ -45,13 +50,18 @@ test "with_config custom fs" {
   let ctx = PosixContext::with_config(config)
 
   // Should be able to read the pre-created file
-  let fd = ctx.open("/custom/data.txt", OpenFlags::from([O_RDONLY]), FileMode::default_file())
+  let fd = ctx.open(
+    "/custom/data.txt",
+    OpenFlags::from([O_RDONLY]),
+    FileMode::default_file(),
+  )
   let data = ctx.read(fd, 100)
   ctx.close(fd)
 
-  assert_eq(data.length(), 9)  // "test data"
+  assert_eq(data.length(), 9) // "test data"
 }
 
+///|
 test "with_config native falls back to sandbox" {
   let config = RuntimeConfig::native()
   let ctx = PosixContext::with_config(config)
@@ -60,6 +70,7 @@ test "with_config native falls back to sandbox" {
   assert_eq(ctx.getenv("HOME"), Some("/home"))
 }
 
+///|
 test "wasi_native mode" {
   let config = RuntimeConfig::wasi_native()
   assert_true(config.is_wasi_native())
@@ -68,9 +79,11 @@ test "wasi_native mode" {
   assert_true(config.get_wasi_config() is Some(_))
 }
 
+///|
 test "wasi_native with custom config" {
-  let wasi_config = WasiSandboxConfig::permissive()
-    .with_path_mapping("/app", "/tmp/app")
+  let wasi_config = WasiSandboxConfig::permissive().with_path_mapping(
+    "/app", "/tmp/app",
+  )
   let config = RuntimeConfig::wasi_native_with(wasi_config)
 
   assert_true(config.is_wasi_native())
@@ -83,9 +96,10 @@ test "wasi_native with custom config" {
   }
 }
 
+///|
 test "WasiSandbox::with_config" {
   let config = RuntimeConfig::wasi_native_with(
-    WasiSandboxConfig::default().with_caps(Capabilities::build_sandbox())
+    WasiSandboxConfig::default().with_caps(Capabilities::build_sandbox()),
   )
   let sandbox = WasiSandbox::with_config(config)
 

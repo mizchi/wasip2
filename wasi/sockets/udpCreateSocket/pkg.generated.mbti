@@ -1,10 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/sockets/udpCreateSocket"
+package "mizchi/wasip2/wasi/sockets/udpCreateSocket"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/sockets/network"
-  "peter-jerry-ye/wasip2/internal/wasi/sockets/udp"
-)
+import {
+  "mizchi/wasip2/wasi/sockets/network",
+  "mizchi/wasip2/wasi/sockets/udp",
+}
 
 // Values
 pub fn create_udp_socket(@network.IpAddressFamily) -> Result[@udp.UdpSocket, @network.ErrorCode]
@@ -16,4 +16,3 @@ pub fn create_udp_socket(@network.IpAddressFamily) -> Result[@udp.UdpSocket, @ne
 // Type aliases
 
 // Traits
-

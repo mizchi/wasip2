@@ -1,0 +1,13 @@
+warnings = "-44"
+
+import {
+  "mizchi/wasip2/wasi/sockets/network",
+  "mizchi/wasip2/wasi/sockets/tcp",
+}
+
+options(
+  targets: {
+    "ffi.mbt": [ "wasm-gc", "wasm" ],
+    "top.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

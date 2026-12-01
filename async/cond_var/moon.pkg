@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/deque",
+  "mizchi/wasip2/internal/ev",
+}
+
+options(
+  targets: { "cond_var.mbt": [ "wasm-gc", "wasm" ] },
+)

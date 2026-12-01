@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/clocks/wallClock"
+package "mizchi/wasip2/wasi/clocks/wallClock"
 
 // Values
 pub fn now() -> Datetime
@@ -9,14 +9,12 @@ pub fn resolution() -> Datetime
 // Errors
 
 // Types and methods
+#derive(Eq, Show)
 pub(all) struct Datetime {
   seconds : UInt64
-  nanoseconds : UInt
+  nanoseconds : UInt32
 }
-pub impl Eq for Datetime
-pub impl Show for Datetime
 
 // Type aliases
 
 // Traits
-

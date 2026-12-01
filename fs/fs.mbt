@@ -13,6 +13,7 @@
 // limitations under the License.
 
 ///|
+#derive(Show, Eq)
 pub(all) suberror FsError {
   NoPreopen
   PathOutsidePreopens
@@ -23,15 +24,17 @@ pub(all) suberror FsError {
   Unsupported
   UnexpectedEof
   Wasi(@types.ErrorCode)
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub(all) struct Timestamp {
   seconds : Int64
-  nanoseconds : Int
-} derive(Show, Eq)
+  nanoseconds : Int32
+}
 
 ///|
+#derive(Show, Eq)
 pub(all) struct Stat {
   kind : FileKind
   size : Int64
@@ -39,9 +42,10 @@ pub(all) struct Stat {
   atime : Timestamp?
   mtime : Timestamp?
   ctime : Timestamp?
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub(all) enum FileKind {
   Unknown
   Regular
@@ -51,21 +55,26 @@ pub(all) enum FileKind {
   Pipe
   BlockDevice
   CharDevice
-} derive(Show, Eq)
+}
 
 ///|
+pub extend FileKind with Show::{to_string}
+
+///|
+#derive(Show, Eq)
 pub(all) enum Mode {
   ReadOnly
   WriteOnly
   ReadWrite
-} derive(Show, Eq)
+}
 
 ///|
+#derive(Show, Eq)
 pub(all) enum SyncMode {
   NoSync
   Data
   Full
-} derive(Show, Eq)
+}
 
 ///|
 struct File {
@@ -82,10 +91,11 @@ struct Directory {
 }
 
 ///|
+#derive(Show, Eq)
 pub(all) struct DirEntry {
   name : String
   kind : FileKind
-} derive(Show, Eq)
+}
 
 ///|
 pub(all) struct Preopen {
@@ -203,7 +213,7 @@ fn to_stat(stat : @types.DescriptorStat) -> Stat {
 }
 
 ///|
-fn timestamp_pair(value : @wallClock.Datetime?) -> (Int64, Int) {
+fn timestamp_pair(value : @wallClock.Datetime?) -> (Int64, Int32) {
   match value {
     None => (0L, 0)
     Some(ts) => {
@@ -214,7 +224,7 @@ fn timestamp_pair(value : @wallClock.Datetime?) -> (Int64, Int) {
 }
 
 ///|
-fn timestamp_pair_from_stat(value : Timestamp?) -> (Int64, Int) {
+fn timestamp_pair_from_stat(value : Timestamp?) -> (Int64, Int32) {
   match value {
     None => (0L, 0)
     Some(ts) => (ts.seconds, ts.nanoseconds)
@@ -331,7 +341,13 @@ fn split_parent(path : StringView) -> (String, String) raise FsError {
 
 ///|
 fn make_file(desc : @types.Descriptor, append : Bool) -> File {
-  { desc, read_buf: @io.ReaderBuffer::new(), read_pos: 0, write_pos: 0, append }
+  {
+    desc,
+    read_buf: @io.ReaderBuffer::new(),
+    read_pos: 0,
+    write_pos: 0,
+    append,
+  }
 }
 
 ///|
@@ -357,7 +373,7 @@ pub fn preopens() -> Array[Preopen] {
   for i = 0; i < dirs.length(); i = i + 1 {
     let (desc, path) = dirs[i]
     let dir = { desc, }
-    result.push({ dir, path })
+    result.push({ dir, path, })
   }
   result
 }
@@ -365,11 +381,11 @@ pub fn preopens() -> Array[Preopen] {
 ///|
 pub fn open(
   path : StringView,
-  mode? : Mode = ReadOnly,
-  sync? : SyncMode = NoSync,
-  append? : Bool = false,
-  create? : Bool = false,
-  truncate? : Bool = false,
+  mode~ : Mode = ReadOnly,
+  sync~ : SyncMode = NoSync,
+  append~ : Bool = false,
+  create~ : Bool = false,
+  truncate~ : Bool = false,
 ) -> File raise FsError {
   let (desc, rel) = resolve_path(path)
   let flags = descriptor_flags(mode)
@@ -396,7 +412,7 @@ pub fn open(
 ///|
 pub fn create(
   path : StringView,
-  sync? : SyncMode = NoSync,
+  sync~ : SyncMode = NoSync,
 ) -> File raise FsError {
   open(path, mode=ReadWrite, sync~, create=true, truncate=true)
 }
@@ -418,7 +434,7 @@ pub fn opendir(path : StringView) -> Directory raise FsError {
     )
   }
   ensure_dir(dir_desc)
-  { desc: dir_desc }
+  { desc: dir_desc, }
 }
 
 ///|
@@ -433,7 +449,7 @@ pub fn exists(path : StringView) -> Bool {
 ///|
 pub fn stat(
   path : StringView,
-  follow_symlink? : Bool = true,
+  follow_symlink~ : Bool = true,
 ) -> Stat? raise FsError {
   let (desc, rel) = resolve_path(path)
   let flags = path_flags(follow_symlink)
@@ -449,7 +465,7 @@ pub fn stat(
 ///|
 pub fn kind(
   path : StringView,
-  follow_symlink? : Bool = true,
+  follow_symlink~ : Bool = true,
 ) -> FileKind raise FsError {
   match stat(path, follow_symlink~) {
     None => raise FsError::InvalidPath
@@ -460,8 +476,8 @@ pub fn kind(
 ///|
 pub fn atime(
   path : StringView,
-  follow_symlink? : Bool = true,
-) -> (Int64, Int) raise FsError {
+  follow_symlink~ : Bool = true,
+) -> (Int64, Int32) raise FsError {
   match stat(path, follow_symlink~) {
     None => raise FsError::InvalidPath
     Some(info) => timestamp_pair_from_stat(info.atime)
@@ -471,8 +487,8 @@ pub fn atime(
 ///|
 pub fn mtime(
   path : StringView,
-  follow_symlink? : Bool = true,
-) -> (Int64, Int) raise FsError {
+  follow_symlink~ : Bool = true,
+) -> (Int64, Int32) raise FsError {
   match stat(path, follow_symlink~) {
     None => raise FsError::InvalidPath
     Some(info) => timestamp_pair_from_stat(info.mtime)
@@ -482,8 +498,8 @@ pub fn mtime(
 ///|
 pub fn ctime(
   path : StringView,
-  follow_symlink? : Bool = true,
-) -> (Int64, Int) raise FsError {
+  follow_symlink~ : Bool = true,
+) -> (Int64, Int32) raise FsError {
   match stat(path, follow_symlink~) {
     None => raise FsError::InvalidPath
     Some(info) => timestamp_pair_from_stat(info.ctime)
@@ -511,14 +527,14 @@ pub fn can_execute(path : StringView) -> Bool {
 }
 
 ///|
-pub fn chmod(path : StringView, mode : Int) -> Unit raise FsError {
+pub fn chmod(path : StringView, mode : Int32) -> Unit raise FsError {
   ignore(path)
   ignore(mode)
   raise FsError::Unsupported
 }
 
 ///|
-pub fn mkdir(path : StringView, permission~ : Int) -> Unit raise FsError {
+pub fn mkdir(path : StringView, permission~ : Int32) -> Unit raise FsError {
   ignore(permission)
   let (desc, rel) = resolve_path(path)
   guard rel != "" else { raise FsError::InvalidPath }
@@ -538,7 +554,7 @@ pub fn remove(path : StringView) -> Unit raise FsError {
 ///|
 pub fn rmdir(
   path : StringView,
-  recursive? : Bool = false,
+  recursive~ : Bool = false,
 ) -> Unit raise FsError {
   let (desc, rel) = resolve_path(path)
   guard rel != "" else { raise FsError::InvalidPath }
@@ -579,7 +595,7 @@ pub async fn read_file(path : StringView) -> &@io.Data {
 #deprecated
 pub async fn read_text_file(
   path : StringView,
-  encoding? : @io.Encoding = UTF8,
+  encoding~ : @io.Encoding = UTF8,
 ) -> String {
   guard encoding is UTF8
   read_file(path).text()
@@ -589,10 +605,10 @@ pub async fn read_text_file(
 pub async fn write_file(
   path : StringView,
   data : &@io.Data,
-  sync? : SyncMode = NoSync,
-  append? : Bool = false,
-  create? : Bool = false,
-  truncate? : Bool = false,
+  sync~ : SyncMode = NoSync,
+  append~ : Bool = false,
+  create~ : Bool = false,
+  truncate~ : Bool = false,
 ) -> Unit {
   let file = open(path, mode=WriteOnly, sync~, append~, create~, truncate~)
   defer file.close()
@@ -604,11 +620,11 @@ pub async fn write_file(
 pub async fn write_text_file(
   path : StringView,
   data : String,
-  encoding? : @io.Encoding = UTF8,
-  sync? : SyncMode = NoSync,
-  append? : Bool = false,
-  create? : Bool = false,
-  truncate? : Bool = false,
+  encoding~ : @io.Encoding = UTF8,
+  sync~ : SyncMode = NoSync,
+  append~ : Bool = false,
+  create~ : Bool = false,
+  truncate~ : Bool = false,
 ) -> Unit {
   guard encoding is UTF8
   write_file(path, data, sync~, append~, create~, truncate~)
@@ -617,9 +633,9 @@ pub async fn write_text_file(
 ///|
 pub fn readdir(
   path : StringView,
-  include_hidden? : Bool = false,
-  include_special? : Bool = false,
-  sort? : Bool = false,
+  include_hidden~ : Bool = false,
+  include_special~ : Bool = false,
+  sort~ : Bool = false,
 ) -> Array[String] raise FsError {
   let entries = read_dir_entries(path, include_hidden~, include_special~)
   let names = entries.map(e => e.name)
@@ -632,8 +648,8 @@ pub fn readdir(
 ///|
 pub fn read_dir_entries(
   path : StringView,
-  include_hidden? : Bool = false,
-  include_special? : Bool = false,
+  include_hidden~ : Bool = false,
+  include_special~ : Bool = false,
 ) -> Array[DirEntry] raise FsError {
   let dir = opendir(path)
   defer dir.close()
@@ -664,8 +680,8 @@ pub fn realpath(path : StringView) -> String raise FsError {
 pub async fn walk(
   path : StringView,
   f : async (String, Array[String]) -> Unit,
-  max_concurrency? : Int = 8,
-  allow_failure? : Bool = false,
+  max_concurrency~ : Int32 = 8,
+  allow_failure~ : Bool = false,
 ) -> Unit {
   let limit = if max_concurrency <= 0 { 1 } else { max_concurrency }
   let sem = @semaphore.Semaphore::new(limit)
@@ -701,13 +717,13 @@ pub fn Directory::close(self : Directory) -> Unit {
 ///|
 pub fn Directory::read_entries(
   self : Directory,
-  include_hidden? : Bool = false,
-  include_special? : Bool = false,
+  include_hidden~ : Bool = false,
+  include_special~ : Bool = false,
 ) -> Array[DirEntry] raise FsError {
   let stream = unwrap_fs(self.desc.read_directory())
   defer stream.drop()
   let entries : Array[DirEntry] = []
-  for {
+  while true {
     let next = unwrap_fs(stream.read_directory_entry())
     match next {
       None => break
@@ -721,7 +737,7 @@ pub fn Directory::read_entries(
         if not(include_hidden) && is_hidden && not(is_special) {
           continue
         }
-        entries.push({ name, kind: to_file_kind(entry.type_) })
+        entries.push({ name, kind: to_file_kind(entry.type_), })
       }
     }
   }
@@ -731,8 +747,8 @@ pub fn Directory::read_entries(
 ///|
 pub fn Directory::read_all(
   self : Directory,
-  include_hidden? : Bool = false,
-  include_special? : Bool = false,
+  include_hidden~ : Bool = false,
+  include_special~ : Bool = false,
 ) -> Array[String] raise FsError {
   self.read_entries(include_hidden~, include_special~).map(e => e.name)
 }
@@ -745,7 +761,7 @@ pub fn File::close(self : File) -> Unit {
 ///|
 pub fn File::as_dir(self : File) -> Directory raise FsError {
   ensure_dir(self.desc)
-  { desc: self.desc }
+  { desc: self.desc, }
 }
 
 ///|
@@ -757,7 +773,7 @@ pub fn File::size(self : File) -> Int64 {
 }
 
 ///|
-pub fn File::sync(self : File, only_data? : Bool = false) -> Unit {
+pub fn File::sync(self : File, only_data~ : Bool = false) -> Unit {
   if only_data {
     ignore(self.desc.sync_data())
   } else {
@@ -766,7 +782,7 @@ pub fn File::sync(self : File, only_data? : Bool = false) -> Unit {
 }
 
 ///|
-pub fn File::atime(self : File) -> (Int64, Int) {
+pub fn File::atime(self : File) -> (Int64, Int32) {
   match self.desc.stat() {
     Ok(stat) => timestamp_pair(stat.data_access_timestamp)
     Err(_) => (0L, 0)
@@ -774,7 +790,7 @@ pub fn File::atime(self : File) -> (Int64, Int) {
 }
 
 ///|
-pub fn File::mtime(self : File) -> (Int64, Int) {
+pub fn File::mtime(self : File) -> (Int64, Int32) {
   match self.desc.stat() {
     Ok(stat) => timestamp_pair(stat.data_modification_timestamp)
     Err(_) => (0L, 0)
@@ -782,7 +798,7 @@ pub fn File::mtime(self : File) -> (Int64, Int) {
 }
 
 ///|
-pub fn File::ctime(self : File) -> (Int64, Int) {
+pub fn File::ctime(self : File) -> (Int64, Int32) {
   match self.desc.stat() {
     Ok(stat) => timestamp_pair(stat.status_change_timestamp)
     Err(_) => (0L, 0)
@@ -802,9 +818,9 @@ pub fn File::read_at(
   self : File,
   buf : FixedArray[Byte],
   position~ : Int64,
-  offset? : Int = 0,
-  len? : Int,
-) -> Int raise FsError {
+  offset~ : Int32 = 0,
+  len? : Int32,
+) -> Int32 raise FsError {
   guard position >= 0 else { raise FsError::InvalidPosition }
   guard offset >= 0 && offset <= buf.length() else {
     raise FsError::InvalidPosition
@@ -822,7 +838,7 @@ pub fn File::read_at(
 ///|
 pub fn File::read_exactly_at(
   self : File,
-  len : Int,
+  len : Int32,
   position~ : Int64,
 ) -> Bytes raise FsError {
   guard len >= 0 else { raise FsError::InvalidPosition }
@@ -857,12 +873,18 @@ pub fn File::write_at(
 }
 
 ///|
-pub impl @io.Reader for File with _get_internal_buffer(self) {
+pub extend File with @io.Reader::{read_all}
+
+///|
+pub extend File with @io.Writer::{write}
+
+///|
+pub impl @io.Reader for File with fn _get_internal_buffer(self) {
   self.read_buf
 }
 
 ///|
-pub impl @io.Reader for File with _direct_read(self, buf, offset~, max_len~) {
+pub impl @io.Reader for File with fn _direct_read(self, buf, offset~, max_len~) {
   let n = self.read_at(
     buf,
     position=self.read_pos.reinterpret_as_int64(),
@@ -876,7 +898,7 @@ pub impl @io.Reader for File with _direct_read(self, buf, offset~, max_len~) {
 }
 
 ///|
-pub impl @io.Writer for File with write_once(self, buf, offset~, len~) {
+pub impl @io.Writer for File with fn write_once(self, buf, offset~, len~) {
   let len = if len < 0 { 0 } else { len }
   if len == 0 {
     return 0

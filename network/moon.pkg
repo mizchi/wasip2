@@ -1,0 +1,17 @@
+import {
+  "moonbitlang/core/cmp",
+  "mizchi/wasip2/internal/ev",
+  "mizchi/wasip2/wasi/sockets/network" @wasiNetwork,
+  "mizchi/wasip2/wasi/sockets/tcp",
+  "mizchi/wasip2/wasi/sockets/tcpCreateSocket",
+  "mizchi/wasip2/wasi/sockets/instanceNetwork",
+  "mizchi/wasip2/wasi/sockets/ipNameLookup",
+  "mizchi/wasip2/wasi/io/streams",
+}
+
+options(
+  targets: {
+    "socket.mbt": [ "wasm-gc", "wasm" ],
+    "socket_test.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

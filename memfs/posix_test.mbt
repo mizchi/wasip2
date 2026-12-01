@@ -1,38 +1,60 @@
 // Tests for POSIX Context
 
+///|
 test "open and close file" {
   let ctx = PosixContext::default()
   ctx.get_fs().write_string("/test.txt", "hello")
 
-  let fd = ctx.open("/test.txt", OpenFlags::from([O_RDONLY]), FileMode::default_file())
+  let fd = ctx.open(
+    "/test.txt",
+    OpenFlags::from([O_RDONLY]),
+    FileMode::default_file(),
+  )
   assert_true(fd.to_int() >= 3)
 
   ctx.close(fd)
 }
 
+///|
 test "open with O_CREAT" {
   let ctx = PosixContext::default()
 
-  let fd = ctx.open("/new.txt", OpenFlags::from([O_WRONLY, O_CREAT]), FileMode::default_file())
+  let fd = ctx.open(
+    "/new.txt",
+    OpenFlags::from([O_WRONLY, O_CREAT]),
+    FileMode::default_file(),
+  )
   ctx.close(fd)
 
   assert_true(ctx.get_fs().exists("/new.txt"))
 }
 
+///|
 test "open nonexistent without O_CREAT fails" {
   let ctx = PosixContext::default()
 
-  let result : Result[Fd, _] = try { Ok(ctx.open("/nonexistent.txt", OpenFlags::from([O_RDONLY]), FileMode::default_file())) } catch {
+  let result : Result[Fd, _] = Ok(
+    ctx.open(
+      "/nonexistent.txt",
+      OpenFlags::from([O_RDONLY]),
+      FileMode::default_file(),
+    ),
+  ) catch {
     e => Err(e)
   }
 
   assert_true(result is Err(_))
 }
 
+///|
 test "read and write" {
   let ctx = PosixContext::default()
 
-  let fd = ctx.open("/test.txt", OpenFlags::from([O_RDWR, O_CREAT]), FileMode::default_file())
+  let fd = ctx.open(
+    "/test.txt",
+    OpenFlags::from([O_RDWR, O_CREAT]),
+    FileMode::default_file(),
+  )
 
   let written = ctx.write(fd, Bytes::from_array([b'h', b'i']))
   assert_eq(written, 2)
@@ -48,11 +70,16 @@ test "read and write" {
   ctx.close(fd)
 }
 
+///|
 test "lseek" {
   let ctx = PosixContext::default()
   ctx.get_fs().write_string("/test.txt", "hello world")
 
-  let fd = ctx.open("/test.txt", OpenFlags::from([O_RDONLY]), FileMode::default_file())
+  let fd = ctx.open(
+    "/test.txt",
+    OpenFlags::from([O_RDONLY]),
+    FileMode::default_file(),
+  )
 
   // Seek from start
   let pos1 = ctx.lseek(fd, 6L, SEEK_SET)
@@ -69,11 +96,16 @@ test "lseek" {
   ctx.close(fd)
 }
 
+///|
 test "dup" {
   let ctx = PosixContext::default()
   ctx.get_fs().write_string("/test.txt", "hello")
 
-  let fd1 = ctx.open("/test.txt", OpenFlags::from([O_RDONLY]), FileMode::default_file())
+  let fd1 = ctx.open(
+    "/test.txt",
+    OpenFlags::from([O_RDONLY]),
+    FileMode::default_file(),
+  )
   let fd2 = ctx.dup(fd1)
 
   assert_true(fd1.to_int() != fd2.to_int())
@@ -90,13 +122,17 @@ test "dup" {
   ctx.close(fd2)
 }
 
+///|
 test "pipe" {
   let ctx = PosixContext::default()
 
   let pipe_fds = ctx.pipe()
 
   // Write to write end
-  let written = ctx.write(pipe_fds.write_fd, Bytes::from_array([b'a', b'b', b'c']))
+  let written = ctx.write(
+    pipe_fds.write_fd,
+    Bytes::from_array([b'a', b'b', b'c']),
+  )
   assert_eq(written, 3)
 
   // Read from read end
@@ -108,6 +144,7 @@ test "pipe" {
   ctx.close(pipe_fds.write_fd)
 }
 
+///|
 test "stat" {
   let ctx = PosixContext::default()
   ctx.get_fs().write_string("/test.txt", "hello")
@@ -121,11 +158,16 @@ test "stat" {
   assert_true(dir_stat.is_dir())
 }
 
+///|
 test "fstat" {
   let ctx = PosixContext::default()
   ctx.get_fs().write_string("/test.txt", "hello")
 
-  let fd = ctx.open("/test.txt", OpenFlags::from([O_RDONLY]), FileMode::default_file())
+  let fd = ctx.open(
+    "/test.txt",
+    OpenFlags::from([O_RDONLY]),
+    FileMode::default_file(),
+  )
   let stat = ctx.fstat(fd)
 
   assert_true(stat.is_file())
@@ -134,6 +176,7 @@ test "fstat" {
   ctx.close(fd)
 }
 
+///|
 test "lstat for symlink" {
   let ctx = PosixContext::default()
   ctx.get_fs().write_string("/target.txt", "content")
@@ -146,6 +189,7 @@ test "lstat for symlink" {
   assert_true(stat_result.is_file())
 }
 
+///|
 test "environment variables" {
   let ctx = PosixContext::default()
 
@@ -159,6 +203,7 @@ test "environment variables" {
   assert_eq(ctx.getenv("MY_VAR"), None)
 }
 
+///|
 test "getcwd and chdir" {
   let ctx = PosixContext::default()
   ctx.get_fs().mkdir("/subdir")
@@ -170,6 +215,7 @@ test "getcwd and chdir" {
   assert_eq(ctx.getenv("PWD"), Some("/subdir"))
 }
 
+///|
 test "resolve_path" {
   let ctx = PosixContext::default()
   ctx.get_fs().mkdir("/a")
@@ -190,6 +236,7 @@ test "resolve_path" {
   assert_eq(ctx.resolve_path("~"), "/home")
 }
 
+///|
 test "getuid and friends" {
   let ctx = PosixContext::default()
 
@@ -199,12 +246,14 @@ test "getuid and friends" {
   assert_eq(ctx.getegid(), 1000)
 }
 
+///|
 test "getpid" {
   let ctx = PosixContext::default()
   let pid = ctx.getpid()
   assert_eq(pid.to_int(), 1)
 }
 
+///|
 test "spawn and waitpid" {
   let ctx = PosixContext::default()
 
@@ -218,6 +267,7 @@ test "spawn and waitpid" {
   assert_eq(ctx.waitpid(pid), Some(0))
 }
 
+///|
 test "mock time" {
   let ctx = PosixContext::default()
 
@@ -229,6 +279,7 @@ test "mock time" {
   assert_eq(ts.tv_sec, 1234567890L)
 }
 
+///|
 test "standard file descriptors exist" {
   let ctx = PosixContext::default()
 

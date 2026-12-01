@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/random/insecure"
+package "mizchi/wasip2/wasi/random/insecure"
 
 // Values
 pub fn get_insecure_random_bytes(UInt64) -> FixedArray[Byte]
@@ -13,4 +13,3 @@ pub fn get_insecure_random_u64() -> UInt64
 // Type aliases
 
 // Traits
-

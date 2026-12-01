@@ -2,4 +2,4 @@
 
 ///|
 #doc(hidden)
-fn wasmImportGetStdout() -> Int = "wasi:cli/stdout@0.2.9" "get-stdout"
+fn wasmImportGetStdout() -> Int32 = "wasi:cli/stdout@0.2.9" "get-stdout"

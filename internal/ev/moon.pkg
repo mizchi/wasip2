@@ -1,0 +1,13 @@
+import {
+  "mizchi/wasip2/wasi/io/poll",
+  "moonbitlang/core/deque",
+}
+
+options(
+  targets: {
+    "async_primitive.mbt": [ "wasm-gc", "wasm" ],
+    "coroutine.mbt": [ "wasm-gc", "wasm" ],
+    "ev.mbt": [ "wasm-gc", "wasm" ],
+    "scheduler.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

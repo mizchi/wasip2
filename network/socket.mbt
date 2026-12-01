@@ -19,9 +19,10 @@ pub(all) suberror SocketError {
 }
 
 ///|
-impl Show for SocketError with output(self, logger) {
+impl Show for SocketError with fn output(self, logger) {
   match self {
-    NetworkError(code) => logger.write_string("SocketError::NetworkError(\{code})")
+    NetworkError(code) =>
+      logger.write_string("SocketError::NetworkError(\{code})")
     StreamError => logger.write_string("SocketError::StreamError")
   }
 }
@@ -38,7 +39,7 @@ pub(all) struct Ipv4Addr {
 ///|
 /// IPv6 address
 pub(all) struct Ipv6Addr {
-  segments : (UInt, UInt, UInt, UInt, UInt, UInt, UInt, UInt)
+  segments : (UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32)
 }
 
 ///|
@@ -52,22 +53,24 @@ pub(all) enum IpAddr {
 /// Socket address (IP + port)
 pub(all) struct SocketAddr {
   ip : IpAddr
-  port : UInt
+  port : UInt32
 }
 
 ///|
 fn SocketAddr::to_wasi(self : SocketAddr) -> @wasiNetwork.IpSocketAddress {
   match self.ip {
-    V4(addr) => @wasiNetwork.IpSocketAddress::Ipv4({
-      port: self.port,
-      address: (addr.a, addr.b, addr.c, addr.d),
-    })
-    V6(addr) => @wasiNetwork.IpSocketAddress::Ipv6({
-      port: self.port,
-      flow_info: 0U,
-      address: addr.segments,
-      scope_id: 0U,
-    })
+    V4(addr) =>
+      @wasiNetwork.IpSocketAddress::Ipv4({
+        port: self.port,
+        address: (addr.a, addr.b, addr.c, addr.d),
+      })
+    V6(addr) =>
+      @wasiNetwork.IpSocketAddress::Ipv6({
+        port: self.port,
+        flow_info: 0U,
+        address: addr.segments,
+        scope_id: 0U,
+      })
   }
 }
 
@@ -119,12 +122,12 @@ pub async fn tcp_connect(addr : SocketAddr) -> TcpStream {
   }
 
   network.drop()
-  TcpStream::{ socket, input, output }
+  TcpStream::{ socket, input, output, }
 }
 
 ///|
 /// Read data from the TCP stream.
-pub async fn TcpStream::read(self : TcpStream, max_len : Int) -> Bytes {
+pub async fn TcpStream::read(self : TcpStream, max_len : Int32) -> Bytes {
   let pollable = self.input.subscribe()
   @ev.suspend_for_pollable(pollable)
 
@@ -137,7 +140,7 @@ pub async fn TcpStream::read(self : TcpStream, max_len : Int) -> Bytes {
 
 ///|
 /// Write data to the TCP stream.
-pub async fn TcpStream::write(self : TcpStream, data : Bytes) -> Int {
+pub async fn TcpStream::write(self : TcpStream, data : Bytes) -> Int32 {
   let mut offset = 0
   while offset < data.length() {
     let pollable = self.output.subscribe()
@@ -186,8 +189,8 @@ pub async fn resolve(hostname : String) -> Array[IpAddr] {
     match stream.resolve_next_address() {
       Ok(Some(addr)) => {
         let ip_addr = match addr {
-          Ipv4((a, b, c, d)) => IpAddr::V4(Ipv4Addr::{ a, b, c, d })
-          Ipv6(segments) => IpAddr::V6(Ipv6Addr::{ segments })
+          Ipv4((a, b, c, d)) => IpAddr::V4(Ipv4Addr::{ a, b, c, d, })
+          Ipv6(segments) => IpAddr::V6(Ipv6Addr::{ segments, })
         }
         addresses.push(ip_addr)
       }
@@ -210,7 +213,7 @@ pub async fn resolve(hostname : String) -> Array[IpAddr] {
 /// Parse an IPv4 address string.
 pub fn parse_ipv4(s : String) -> Ipv4Addr? {
   let chars = s.to_array()
-  let parts : Array[Int] = []
+  let parts : Array[Int32] = []
   let mut current = 0
 
   for i = 0; i <= chars.length(); i = i + 1 {

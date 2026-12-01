@@ -1,22 +1,18 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/io/poll"
+package "mizchi/wasip2/wasi/io/poll"
 
 // Values
-pub fn poll(Array[Pollable]) -> FixedArray[UInt]
+pub fn poll(Array[Pollable]) -> FixedArray[UInt32]
 
 // Errors
 
 // Types and methods
-pub(all) struct Pollable(Int)
+#derive(Eq, Show)
+pub(all) struct Pollable(Int32)
 pub fn Pollable::block(Self) -> Unit
 pub fn Pollable::drop(Self) -> Unit
-#deprecated
-pub fn Pollable::inner(Self) -> Int
 pub fn Pollable::ready(Self) -> Bool
-pub impl Eq for Pollable
-pub impl Show for Pollable
 
 // Type aliases
 
 // Traits
-

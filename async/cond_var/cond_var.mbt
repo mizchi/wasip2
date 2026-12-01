@@ -37,7 +37,7 @@ struct Cond {
 ///|
 /// Create a new condition variable.
 pub fn Cond::new() -> Cond {
-  { waiters: @deque.new() }
+  { waiters: @deque.new(), }
 }
 
 ///|
@@ -48,7 +48,7 @@ pub fn Cond::new() -> Cond {
 /// in this case, an cancellation will be raised from `wait`.
 pub async fn Cond::wait(cond : Cond) -> Unit {
   let coro = @ev.current_coroutine()
-  let waiter = { woken: false, coro: Some(coro) }
+  let waiter = { woken: false, coro: Some(coro), }
   cond.waiters.push_back(waiter)
   @ev.suspend() catch {
     _ if waiter.woken => ()

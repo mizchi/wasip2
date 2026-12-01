@@ -2,19 +2,19 @@
 
 ///|
 #doc(hidden)
-fn wasmImportInsecureSeed(p0 : Int) = "wasi:random/insecure-seed@0.2.9" "insecure-seed"
+fn wasmImportInsecureSeed(p0 : Int32) = "wasi:random/insecure-seed@0.2.9" "insecure-seed"
 
 ///|
-extern "wasm" fn mbt_ffi_load64(offset : Int) -> Int64 =
+extern "wasm" fn mbt_ffi_load64(offset : Int32) -> Int64 =
   #|(func (param i32) (result i64) local.get 0 i64.load)
 
 ///|
-extern "wasm" fn mbt_ffi_malloc(size : Int) -> Int =
+extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
   #|(func (param i32) (result i32) (local i32)
   #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
   #| local.tee 1 i32.const 0 call $moonbit.init_array8
   #| local.get 1 i32.const 8 i32.add)
 
 ///|
-extern "wasm" fn mbt_ffi_free(position : Int) =
+extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 i32.const 8 i32.sub call $moonbit.decref)

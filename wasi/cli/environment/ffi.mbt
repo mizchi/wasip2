@@ -2,38 +2,38 @@
 
 ///|
 #doc(hidden)
-fn wasmImportGetEnvironment(p0 : Int) = "wasi:cli/environment@0.2.9" "get-environment"
+fn wasmImportGetEnvironment(p0 : Int32) = "wasi:cli/environment@0.2.9" "get-environment"
 
 ///|
 #doc(hidden)
-fn wasmImportGetArguments(p0 : Int) = "wasi:cli/environment@0.2.9" "get-arguments"
+fn wasmImportGetArguments(p0 : Int32) = "wasi:cli/environment@0.2.9" "get-arguments"
 
 ///|
 #doc(hidden)
-fn wasmImportInitialCwd(p0 : Int) = "wasi:cli/environment@0.2.9" "initial-cwd"
+fn wasmImportInitialCwd(p0 : Int32) = "wasi:cli/environment@0.2.9" "initial-cwd"
 
 ///|
-extern "wasm" fn mbt_ffi_ptr2str(ptr : Int, len : Int) -> String =
+extern "wasm" fn mbt_ffi_ptr2str(ptr : Int32, len : Int32) -> String =
   #|(func (param i32) (param i32) (result i32) (local i32)
   #| local.get 0 i32.const 8 i32.sub local.tee 2
   #| local.get 1 call $moonbit.init_array16
   #| local.get 2)
 
 ///|
-extern "wasm" fn mbt_ffi_free(position : Int) =
+extern "wasm" fn mbt_ffi_free(position : Int32) =
   #|(func (param i32) local.get 0 i32.const 8 i32.sub call $moonbit.decref)
 
 ///|
-extern "wasm" fn mbt_ffi_malloc(size : Int) -> Int =
+extern "wasm" fn mbt_ffi_malloc(size : Int32) -> Int32 =
   #|(func (param i32) (result i32) (local i32)
   #| local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
   #| local.tee 1 i32.const 0 call $moonbit.init_array8
   #| local.get 1 i32.const 8 i32.add)
 
 ///|
-extern "wasm" fn mbt_ffi_load8_u(offset : Int) -> Int =
+extern "wasm" fn mbt_ffi_load8_u(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load8_u)
 
 ///|
-extern "wasm" fn mbt_ffi_load32(offset : Int) -> Int =
+extern "wasm" fn mbt_ffi_load32(offset : Int32) -> Int32 =
   #|(func (param i32) (result i32) local.get 0 i32.load)
