@@ -2,4 +2,4 @@
 
 ///|
 #doc(hidden)
-fn wasmImportGetStdin() -> Int = "wasi:cli/stdin@0.2.9" "get-stdin"
+fn wasmImportGetStdin() -> Int32 = "wasi:cli/stdin@0.2.9" "get-stdin"

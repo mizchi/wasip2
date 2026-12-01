@@ -18,9 +18,9 @@ pub(all) enum RetryMethod {
   /// Retry immediately without any delay
   Immediate
   /// Wait a fixed amount of time (in milliseconds) between retries
-  FixedDelay(Int)
+  FixedDelay(Int32)
   /// Use exponential backoff with configurable initial delay, multiplier factor, and maximum delay
-  ExponentialDelay(initial~ : Int, factor~ : Double, maximum~ : Int)
+  ExponentialDelay(initial~ : Int32, factor~ : Double, maximum~ : Int32)
 }
 
 ///|
@@ -35,7 +35,7 @@ pub(all) enum RetryMethod {
 /// If the current task is being cancelled, retry will stop and raise the error.
 pub async fn[X] retry(
   strategy : RetryMethod,
-  max_retry? : Int,
+  max_retry? : Int32,
   fatal_error? : (Error) -> Bool,
   f : async () -> X,
 ) -> X {

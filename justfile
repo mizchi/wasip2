@@ -3,8 +3,9 @@ run target=("debug"): (build target)
 
 build target=("debug"):
     @echo 'Building targeting {{ target }}'
-    moon build --target wasm --{{ target }}
-    wasm-tools component embed --encoding utf16 wit target/wasm/{{ target }}/build/gen/gen.wasm -o target/cli.core.wasm
+    moon build --target wasm --{{ target }} gen
+    mkdir -p target
+    wasm-tools component embed --world cli --encoding utf16 wit _build/wasm/{{ target }}/build/gen/gen.wasm -o target/cli.core.wasm
     wasm-tools component new target/cli.core.wasm -o target/cli.wasm
 
 regenerate:

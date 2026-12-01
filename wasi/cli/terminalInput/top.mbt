@@ -2,7 +2,8 @@
 
 ///|
 /// The input side of a terminal.
-pub(all) struct TerminalInput(Int) derive(Show, Eq)
+#derive(Show, Eq)
+pub(all) struct TerminalInput(Int32)
 
 ///|
 /// Drops a resource handle.

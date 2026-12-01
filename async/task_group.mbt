@@ -34,15 +34,16 @@ priv enum TaskGroupState {
 struct TaskGroup[X] {
   children : Set[@ev.Coroutine]
   parent : @ev.Coroutine
-  mut waiting : Int
+  mut waiting : Int32
   mut state : TaskGroupState
   mut result : X?
   group_defer : Array[async () -> Unit]
 }
 
 ///|
+#derive(Show)
 #deprecated("this error is no longer emitted")
-pub suberror AlreadyTerminated derive(Show)
+pub suberror AlreadyTerminated
 
 ///|
 fn[X] TaskGroup::spawn_coroutine(
@@ -114,8 +115,8 @@ fn[X] TaskGroup::spawn_coroutine(
 pub fn[X] TaskGroup::spawn_bg(
   self : TaskGroup[X],
   f : async () -> Unit,
-  no_wait? : Bool = false,
-  allow_failure? : Bool = false,
+  no_wait~ : Bool = false,
+  allow_failure~ : Bool = false,
 ) -> Unit {
   ignore(self.spawn_coroutine(f, no_wait~, allow_failure~))
 }
@@ -140,8 +141,8 @@ pub fn[X] TaskGroup::spawn_bg(
 pub fn[G, X] TaskGroup::spawn(
   self : TaskGroup[G],
   f : async () -> X,
-  no_wait? : Bool = false,
-  allow_failure? : Bool = false,
+  no_wait~ : Bool = false,
+  allow_failure~ : Bool = false,
 ) -> Task_[X] {
   let value = @ref.new(Option::None)
   let coro = self.spawn_coroutine(
@@ -149,7 +150,7 @@ pub fn[G, X] TaskGroup::spawn(
     no_wait~,
     allow_failure~,
   )
-  { value, coro }
+  { value, coro, }
 }
 
 ///|

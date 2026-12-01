@@ -7,7 +7,9 @@
 /// - Guest side: Uses this interface for capability checks
 /// - Host side: Implements actual capability enforcement via wasmtime
 
+///|
 /// WASI Sandbox mode
+#derive(Debug, Show, Eq)
 pub(all) enum WasiSandboxMode {
   /// Pure guest-side sandbox (MemFS only, no host interaction)
   GuestOnly
@@ -15,8 +17,9 @@ pub(all) enum WasiSandboxMode {
   HostEnforced
   /// Hybrid mode (guest pre-check + host enforcement)
   Hybrid
-} derive(Show, Eq)
+}
 
+///|
 /// WASI Sandbox configuration
 pub struct WasiSandboxConfig {
   mode : WasiSandboxMode
@@ -27,10 +30,11 @@ pub struct WasiSandboxConfig {
   env_whitelist : Array[String]?
   // Network capabilities
   allow_network : Bool
-  allowed_hosts : Array[String]?  // None = all, Some([]) = none
-  allowed_ports : Array[Int]?     // None = all, Some([]) = none
+  allowed_hosts : Array[String]? // None = all, Some([]) = none
+  allowed_ports : Array[Int32]? // None = all, Some([]) = none
 }
 
+///|
 /// Create default WASI sandbox config
 pub fn WasiSandboxConfig::default() -> WasiSandboxConfig {
   {
@@ -44,6 +48,7 @@ pub fn WasiSandboxConfig::default() -> WasiSandboxConfig {
   }
 }
 
+///|
 /// Create a restricted WASI sandbox config
 pub fn WasiSandboxConfig::restricted() -> WasiSandboxConfig {
   {
@@ -57,6 +62,7 @@ pub fn WasiSandboxConfig::restricted() -> WasiSandboxConfig {
   }
 }
 
+///|
 /// Create a permissive WASI sandbox config for development
 pub fn WasiSandboxConfig::permissive() -> WasiSandboxConfig {
   {
@@ -70,10 +76,11 @@ pub fn WasiSandboxConfig::permissive() -> WasiSandboxConfig {
   }
 }
 
+///|
 /// Builder methods
 pub fn WasiSandboxConfig::with_mode(
   self : WasiSandboxConfig,
-  mode : WasiSandboxMode
+  mode : WasiSandboxMode,
 ) -> WasiSandboxConfig {
   {
     mode,
@@ -86,9 +93,10 @@ pub fn WasiSandboxConfig::with_mode(
   }
 }
 
+///|
 pub fn WasiSandboxConfig::with_caps(
   self : WasiSandboxConfig,
-  caps : Capabilities
+  caps : Capabilities,
 ) -> WasiSandboxConfig {
   {
     mode: self.mode,
@@ -101,10 +109,11 @@ pub fn WasiSandboxConfig::with_caps(
   }
 }
 
+///|
 pub fn WasiSandboxConfig::with_path_mapping(
   self : WasiSandboxConfig,
   guest_path : String,
-  host_path : String
+  host_path : String,
 ) -> WasiSandboxConfig {
   let mappings = self.path_mappings.copy()
   mappings.push((guest_path, host_path))
@@ -119,9 +128,10 @@ pub fn WasiSandboxConfig::with_path_mapping(
   }
 }
 
+///|
 pub fn WasiSandboxConfig::with_network(
   self : WasiSandboxConfig,
-  allow : Bool
+  allow : Bool,
 ) -> WasiSandboxConfig {
   {
     mode: self.mode,
@@ -134,9 +144,10 @@ pub fn WasiSandboxConfig::with_network(
   }
 }
 
+///|
 pub fn WasiSandboxConfig::with_allowed_hosts(
   self : WasiSandboxConfig,
-  hosts : Array[String]
+  hosts : Array[String],
 ) -> WasiSandboxConfig {
   {
     mode: self.mode,
@@ -149,23 +160,27 @@ pub fn WasiSandboxConfig::with_allowed_hosts(
   }
 }
 
+///|
 /// WASI Sandbox runtime
 pub struct WasiSandbox {
   config : WasiSandboxConfig
-  sandbox : Sandbox  // Underlying guest sandbox
+  sandbox : Sandbox // Underlying guest sandbox
 }
 
+///|
 pub fn WasiSandbox::new(config : WasiSandboxConfig) -> WasiSandbox {
-  { config, sandbox: Sandbox::new(config.caps) }
+  { config, sandbox: Sandbox::new(config.caps), }
 }
 
+///|
 pub fn WasiSandbox::with_fs(
   fs : MemFS,
-  config : WasiSandboxConfig
+  config : WasiSandboxConfig,
 ) -> WasiSandbox {
-  { config, sandbox: Sandbox::with_fs(fs, config.caps) }
+  { config, sandbox: Sandbox::with_fs(fs, config.caps), }
 }
 
+///|
 /// Map guest path to host path
 pub fn WasiSandbox::map_path(self : WasiSandbox, guest_path : String) -> String {
   for mapping in self.config.path_mappings {
@@ -182,8 +197,9 @@ pub fn WasiSandbox::map_path(self : WasiSandbox, guest_path : String) -> String 
   guest_path
 }
 
+///|
 /// Extract substring from start index to end of string
-fn wasi_substring_from(s : String, start : Int) -> String {
+fn wasi_substring_from(s : String, start : Int32) -> String {
   if start >= s.length() {
     return ""
   }
@@ -195,11 +211,9 @@ fn wasi_substring_from(s : String, start : Int) -> String {
   result.to_string()
 }
 
+///|
 /// Check if host is allowed for network access
-pub fn WasiSandbox::check_host(
-  self : WasiSandbox,
-  host : String
-) -> Bool {
+pub fn WasiSandbox::check_host(self : WasiSandbox, host : String) -> Bool {
   if not(self.config.allow_network) {
     return false
   }
@@ -209,8 +223,9 @@ pub fn WasiSandbox::check_host(
   }
 }
 
+///|
 /// Check if port is allowed for network access
-pub fn WasiSandbox::check_port(self : WasiSandbox, port : Int) -> Bool {
+pub fn WasiSandbox::check_port(self : WasiSandbox, port : Int32) -> Bool {
   if not(self.config.allow_network) {
     return false
   }
@@ -220,6 +235,7 @@ pub fn WasiSandbox::check_port(self : WasiSandbox, port : Int) -> Bool {
   }
 }
 
+///|
 /// Check environment variable access
 pub fn WasiSandbox::check_env(self : WasiSandbox, name : String) -> Bool {
   match self.config.env_whitelist {
@@ -230,11 +246,12 @@ pub fn WasiSandbox::check_env(self : WasiSandbox, name : String) -> Bool {
 
 // ============ Sandboxed Operations (delegating to underlying Sandbox) ============
 
+///|
 pub fn WasiSandbox::open(
   self : WasiSandbox,
   path : String,
   flags : OpenFlags,
-  mode : FileMode
+  mode : FileMode,
 ) -> Fd raise SandboxError {
   // Map path for host-enforced mode
   let mapped_path = match self.config.mode {
@@ -244,27 +261,37 @@ pub fn WasiSandbox::open(
   self.sandbox.open(mapped_path, flags, mode)
 }
 
-pub fn WasiSandbox::close(self : WasiSandbox, fd : Fd) -> Unit raise SandboxError {
+///|
+pub fn WasiSandbox::close(
+  self : WasiSandbox,
+  fd : Fd,
+) -> Unit raise SandboxError {
   self.sandbox.close(fd)
 }
 
+///|
 pub fn WasiSandbox::read(
   self : WasiSandbox,
   fd : Fd,
-  count : Int
+  count : Int32,
 ) -> Bytes raise SandboxError {
   self.sandbox.read(fd, count)
 }
 
+///|
 pub fn WasiSandbox::write(
   self : WasiSandbox,
   fd : Fd,
-  data : Bytes
-) -> Int raise SandboxError {
+  data : Bytes,
+) -> Int32 raise SandboxError {
   self.sandbox.write(fd, data)
 }
 
-pub fn WasiSandbox::mkdir(self : WasiSandbox, path : String) -> Unit raise SandboxError {
+///|
+pub fn WasiSandbox::mkdir(
+  self : WasiSandbox,
+  path : String,
+) -> Unit raise SandboxError {
   let mapped_path = match self.config.mode {
     HostEnforced | Hybrid => self.map_path(path)
     GuestOnly => path
@@ -272,7 +299,11 @@ pub fn WasiSandbox::mkdir(self : WasiSandbox, path : String) -> Unit raise Sandb
   self.sandbox.mkdir(mapped_path)
 }
 
-pub fn WasiSandbox::remove(self : WasiSandbox, path : String) -> Unit raise SandboxError {
+///|
+pub fn WasiSandbox::remove(
+  self : WasiSandbox,
+  path : String,
+) -> Unit raise SandboxError {
   let mapped_path = match self.config.mode {
     HostEnforced | Hybrid => self.map_path(path)
     GuestOnly => path
@@ -280,19 +311,22 @@ pub fn WasiSandbox::remove(self : WasiSandbox, path : String) -> Unit raise Sand
   self.sandbox.remove(mapped_path)
 }
 
+///|
 pub fn WasiSandbox::exec(
   self : WasiSandbox,
   cmd : String,
-  args : Array[String]
+  args : Array[String],
 ) -> Pid raise SandboxError {
   self.sandbox.exec(cmd, args)
 }
 
+///|
 /// Get underlying sandbox
 pub fn WasiSandbox::get_sandbox(self : WasiSandbox) -> Sandbox {
   self.sandbox
 }
 
+///|
 /// Get config
 pub fn WasiSandbox::get_config(self : WasiSandbox) -> WasiSandboxConfig {
   self.config

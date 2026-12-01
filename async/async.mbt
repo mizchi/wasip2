@@ -25,7 +25,7 @@ pub fn with_event_loop(f : async (TaskGroup[Unit]) -> Unit) -> Unit raise {
 /// `sleep` will wait for the given time (in milliseconds) before returning.
 /// Other task can still run while current task is sleeping.
 /// If current task is cancelled, `sleep` will return early with an error.
-pub async fn sleep(duration_ms : Int) -> Unit {
+pub async fn sleep(duration_ms : Int32) -> Unit {
   @wasip2.sleep(duration_ms)
 }
 

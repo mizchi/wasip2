@@ -1,0 +1,14 @@
+warnings = "-44"
+
+import {
+  "mizchi/wasip2/wasi/io/poll",
+  "mizchi/wasip2/wasi/io/streams",
+  "mizchi/wasip2/wasi/sockets/network",
+}
+
+options(
+  targets: {
+    "ffi.mbt": [ "wasm-gc", "wasm" ],
+    "top.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

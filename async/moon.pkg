@@ -1,0 +1,22 @@
+import {
+  "mizchi/wasip2/internal/ev",
+  "mizchi/wasip2",
+  "mizchi/wasip2/async/semaphore",
+  "mizchi/wasip2/async/aqueue",
+  "mizchi/wasip2/wasi/clocks/monotonicClock",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/ref",
+}
+
+options(
+  targets: {
+    "alias.mbt": [ "wasm-gc", "wasm" ],
+    "all_any.mbt": [ "wasm-gc", "wasm" ],
+    "async.mbt": [ "wasm-gc", "wasm" ],
+    "lazy_init.mbt": [ "wasm-gc", "wasm" ],
+    "retry.mbt": [ "wasm-gc", "wasm" ],
+    "task.mbt": [ "wasm-gc", "wasm" ],
+    "task_group.mbt": [ "wasm-gc", "wasm" ],
+    "with_timeout.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

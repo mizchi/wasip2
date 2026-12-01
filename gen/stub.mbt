@@ -95,9 +95,24 @@ async fn demo_fs() -> Unit {
 
   // 5. ディレクトリ内にファイル作成
   @stdio.stdout.write("\n5. Creating files in directory...\n")
-  @fs.write_file(dir_path + "/file1.txt", "File 1 content", create=true, truncate=true)
-  @fs.write_file(dir_path + "/file2.txt", "File 2 content", create=true, truncate=true)
-  @fs.write_file(dir_path + "/file3.txt", "File 3 content", create=true, truncate=true)
+  @fs.write_file(
+    dir_path + "/file1.txt",
+    "File 1 content",
+    create=true,
+    truncate=true,
+  )
+  @fs.write_file(
+    dir_path + "/file2.txt",
+    "File 2 content",
+    create=true,
+    truncate=true,
+  )
+  @fs.write_file(
+    dir_path + "/file3.txt",
+    "File 3 content",
+    create=true,
+    truncate=true,
+  )
   @stdio.stdout.write("   Created 3 files\n")
 
   // 6. ディレクトリの読み込み
@@ -109,8 +124,14 @@ async fn demo_fs() -> Unit {
 
   // 7. ファイルの存在確認
   @stdio.stdout.write("\n7. Checking file existence...\n")
-  @stdio.stdout.write("   " + path + " exists: " + @fs.exists(path).to_string() + "\n")
-  @stdio.stdout.write("   /tmp/nonexistent.txt exists: " + @fs.exists("/tmp/nonexistent.txt").to_string() + "\n")
+  @stdio.stdout.write(
+    "   " + path + " exists: " + @fs.exists(path).to_string() + "\n",
+  )
+  @stdio.stdout.write(
+    "   /tmp/nonexistent.txt exists: " +
+    @fs.exists("/tmp/nonexistent.txt").to_string() +
+    "\n",
+  )
 
   // 8. クリーンアップ
   @stdio.stdout.write("\n8. Cleanup...\n")
@@ -141,10 +162,9 @@ async fn test_cond_var_cancellation_no_swallow() -> Unit {
     wait_task.cancel()
     @wasip2.sleep(100)
   })
-  let expected = (
+  let expected =
     #|waiter 1 succeed
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -179,7 +199,7 @@ async fn test_cond_var_fairness() -> Unit {
       @wasip2.sleep(50)
     }
   })
-  let expected = (
+  let expected =
     #|task 1 received signal
     #|task 2 received signal
     #|task 1 received signal
@@ -187,7 +207,6 @@ async fn test_cond_var_fairness() -> Unit {
     #|task 1 received signal
     #|task 2 received signal
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -212,12 +231,11 @@ async fn test_cond_var_broadcast() -> Unit {
     @wasip2.sleep(100)
     cond.broadcast()
   })
-  let expected = (
+  let expected =
     #|task 0 received signal
     #|task 1 received signal
     #|task 2 received signal
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -246,7 +264,7 @@ async fn test_aqueue_basic() -> Unit {
       }
     })
   })
-  let expected = (
+  let expected =
     #|put(0)
     #|get => 0
     #|put(1)
@@ -260,7 +278,6 @@ async fn test_aqueue_basic() -> Unit {
     #|put(5)
     #|get => 5
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -289,11 +306,10 @@ async fn test_aqueue_multi_reader() -> Unit {
     queue.put(1)
     queue.put(2)
   })
-  let expected = (
+  let expected =
     #|task 2: get => 1
     #|task 1: get => 2
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -307,7 +323,7 @@ async fn test_aqueue_multi_reader() -> Unit {
 async fn test_aqueue_cancellation_no_swallow() -> Unit {
   @stdio.stdout.write("test aqueue cancellation no_swallow ... ")
   let log = StringBuilder::new()
-  let try_get_result : Ref[String] = { val: "" }
+  let try_get_result : Ref[String] = { val: "", }
   @async.with_task_group(fn(group) {
     let q = @aqueue.Queue::new(kind=Unbounded)
     let get_task = group.spawn(allow_failure=true, fn() {
@@ -319,10 +335,9 @@ async fn test_aqueue_cancellation_no_swallow() -> Unit {
     @wasip2.sleep(100)
     try_get_result.val = q.try_get().to_string()
   })
-  let expected_log = (
+  let expected_log =
     #|get() => 42
     #|
-  )
   if log.to_string() != expected_log {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected_log + "\n")
@@ -363,13 +378,12 @@ async fn test_aqueue_fairness() -> Unit {
     queue.put(3)
     queue.put(4)
   })
-  let expected = (
+  let expected =
     #|task 1: get => 1
     #|task 2: get => 2
     #|task 1: get => 3
     #|task 2: get => 4
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -382,7 +396,7 @@ async fn test_aqueue_fairness() -> Unit {
 ///|
 async fn test_try_get() -> Unit {
   @stdio.stdout.write("test try_get ... ")
-  let q : @aqueue.Queue[Int] = @aqueue.Queue::new(kind=Unbounded)
+  let q : @aqueue.Queue[Int32] = @aqueue.Queue::new(kind=Unbounded)
   if q.try_get().to_string() != "None" {
     @stdio.stdout.write("FAILED: expected None\n")
     panic()
@@ -437,12 +451,11 @@ async fn test_with_timeout_normal_exit() -> Unit {
     })
     log.write_string("main task finished\n")
   })
-  let expected = (
+  let expected =
     #|task finished after 200ms
     #|main task finished
     #|300ms tick
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -474,13 +487,12 @@ async fn test_with_timeout_timeout() -> Unit {
     }
     log.write_string("main task finished\n")
   })
-  let expected = (
+  let expected =
     #|task cancelled
     #|`with_timeout` fail with TimeoutError
     #|main task finished
     #|300ms tick
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -494,7 +506,7 @@ async fn test_with_timeout_timeout() -> Unit {
 async fn test_with_timeout_opt_normal_exit() -> Unit {
   @stdio.stdout.write("test with_timeout_opt normal exit ... ")
   let log = StringBuilder::new()
-  let result : Ref[String] = { val: "" }
+  let result : Ref[String] = { val: "", }
   @async.with_task_group(fn(root) {
     root.spawn_bg(fn() {
       @wasip2.sleep(200)
@@ -506,11 +518,10 @@ async fn test_with_timeout_opt_normal_exit() -> Unit {
       42
     }).to_string()
   })
-  let expected_log = (
+  let expected_log =
     #|task finished after 100ms
     #|200ms tick
     #|
-  )
   if log.to_string() != expected_log {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected_log + "\n")
@@ -530,7 +541,7 @@ async fn test_with_timeout_opt_normal_exit() -> Unit {
 async fn test_with_timeout_opt_timeout() -> Unit {
   @stdio.stdout.write("test with_timeout_opt timeout ... ")
   let log = StringBuilder::new()
-  let result : Ref[String] = { val: "" }
+  let result : Ref[String] = { val: "", }
   @async.with_task_group(fn(root) {
     root.spawn_bg(fn() {
       @wasip2.sleep(200)
@@ -550,11 +561,10 @@ async fn test_with_timeout_opt_timeout() -> Unit {
       }
     }).to_string()
   })
-  let expected_log = (
+  let expected_log =
     #|task cancelled
     #|200ms tick
     #|
-  )
   if log.to_string() != expected_log {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected_log + "\n")
@@ -617,12 +627,11 @@ async fn test_all_preserves_order() -> Unit {
       },
     ][:],
   )
-  let expected_log = (
+  let expected_log =
     #|task 2
     #|task 1
     #|task 0
     #|
-  )
   if log.to_string() != expected_log {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected_log + "\n")
@@ -689,10 +698,9 @@ async fn test_any_returns_first_success() -> Unit {
       },
     ][:],
   )
-  let expected_log = (
+  let expected_log =
     #|task 1
     #|
-  )
   if log.to_string() != expected_log {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected_log + "\n")
@@ -712,7 +720,7 @@ async fn test_any_returns_first_success() -> Unit {
 async fn test_retry_immediate() -> Unit {
   @stdio.stdout.write("test retry immediate ... ")
   let log = StringBuilder::new()
-  let counter : Ref[Int] = { val: 0 }
+  let counter : Ref[Int32] = { val: 0, }
   @async.retry(@async.Immediate, fn() {
     counter.val += 1
     log.write_string("attempt \{counter.val}\n")
@@ -720,12 +728,11 @@ async fn test_retry_immediate() -> Unit {
       fail("not yet")
     }
   })
-  let expected = (
+  let expected =
     #|attempt 1
     #|attempt 2
     #|attempt 3
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -739,7 +746,7 @@ async fn test_retry_immediate() -> Unit {
 async fn test_retry_fixed() -> Unit {
   @stdio.stdout.write("test retry fixed delay ... ")
   let log = StringBuilder::new()
-  let counter : Ref[Int] = { val: 0 }
+  let counter : Ref[Int32] = { val: 0, }
   @async.with_task_group(fn(root) {
     root.spawn_bg(fn() {
       for i in 0..<4 {
@@ -763,7 +770,7 @@ async fn test_retry_fixed() -> Unit {
   // tick 2 at 360ms
   // attempt 3 at 400ms - success
   // tick 3 at 480ms
-  let expected = (
+  let expected =
     #|attempt 1
     #|tick 0
     #|attempt 2
@@ -772,7 +779,6 @@ async fn test_retry_fixed() -> Unit {
     #|attempt 3
     #|tick 3
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -786,7 +792,7 @@ async fn test_retry_fixed() -> Unit {
 async fn test_retry_exponential() -> Unit {
   @stdio.stdout.write("test retry exponential delay ... ")
   let log = StringBuilder::new()
-  let counter : Ref[Int] = { val: 0 }
+  let counter : Ref[Int32] = { val: 0, }
   @async.with_task_group(fn(root) {
     root.spawn_bg(fn() {
       for i in 0..<6 {
@@ -815,7 +821,7 @@ async fn test_retry_exponential() -> Unit {
   // tick 3 at 480ms
   // tick 4 at 600ms
   // tick 5 at 720ms
-  let expected = (
+  let expected =
     #|attempt 1
     #|tick 0
     #|attempt 2
@@ -826,7 +832,6 @@ async fn test_retry_exponential() -> Unit {
     #|tick 4
     #|tick 5
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -840,23 +845,20 @@ async fn test_retry_exponential() -> Unit {
 async fn test_retry_max_retry() -> Unit {
   @stdio.stdout.write("test retry max_retry ... ")
   let log = StringBuilder::new()
-  let counter : Ref[Int] = { val: 0 }
-  let error_caught : Ref[Bool] = { val: false }
-  try {
-    @async.retry(@async.Immediate, max_retry=2, fn() {
-      counter.val += 1
-      log.write_string("attempt \{counter.val}\n")
-      fail("always fail")
-    })
-  } catch {
+  let counter : Ref[Int32] = { val: 0, }
+  let error_caught : Ref[Bool] = { val: false, }
+  @async.retry(@async.Immediate, max_retry=2, fn() {
+    counter.val += 1
+    log.write_string("attempt \{counter.val}\n")
+    fail("always fail")
+  }) catch {
     _ => error_caught.val = true
   }
-  let expected = (
+  let expected =
     #|attempt 1
     #|attempt 2
     #|attempt 3
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -871,37 +873,31 @@ async fn test_retry_max_retry() -> Unit {
 }
 
 ///|
-suberror FatalError derive(Show)
+#derive(Show)
+suberror FatalError
 
 ///|
 async fn test_retry_fatal_error() -> Unit {
   @stdio.stdout.write("test retry fatal_error ... ")
   let log = StringBuilder::new()
-  let counter : Ref[Int] = { val: 0 }
-  let caught_fatal : Ref[Bool] = { val: false }
-  try {
-    @async.retry(
-      @async.Immediate,
-      fatal_error=fn(err) { err is FatalError },
-      fn() {
-        counter.val += 1
-        log.write_string("attempt \{counter.val}\n")
-        if counter.val >= 3 {
-          raise FatalError
-        }
-        fail("transient error")
-      },
-    )
-  } catch {
+  let counter : Ref[Int32] = { val: 0, }
+  let caught_fatal : Ref[Bool] = { val: false, }
+  @async.retry(@async.Immediate, fatal_error=fn(err) { err is FatalError }, fn() {
+    counter.val += 1
+    log.write_string("attempt \{counter.val}\n")
+    if counter.val >= 3 {
+      raise FatalError
+    }
+    fail("transient error")
+  }) catch {
     FatalError => caught_fatal.val = true
     _ => ()
   }
-  let expected = (
+  let expected =
     #|attempt 1
     #|attempt 2
     #|attempt 3
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -927,12 +923,11 @@ async fn test_lazy_init_basic() -> Unit {
   log.write_string("before wait\n")
   let result = lazy_val.wait()
   log.write_string("result: \{result}\n")
-  let expected = (
+  let expected =
     #|before wait
     #|computing
     #|result: 42
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -946,7 +941,7 @@ async fn test_lazy_init_basic() -> Unit {
 async fn test_lazy_init_cached() -> Unit {
   @stdio.stdout.write("test lazy_init cached ... ")
   let log = StringBuilder::new()
-  let compute_count : Ref[Int] = { val: 0 }
+  let compute_count : Ref[Int32] = { val: 0, }
   let lazy_val = @async.lazy_init(fn() {
     compute_count.val += 1
     log.write_string("computing\n")
@@ -958,13 +953,12 @@ async fn test_lazy_init_cached() -> Unit {
   log.write_string("second: \{r2}\n")
   let r3 = lazy_val.wait()
   log.write_string("third: \{r3}\n")
-  let expected = (
+  let expected =
     #|computing
     #|first: 100
     #|second: 100
     #|third: 100
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED (log)\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -1005,14 +999,13 @@ async fn test_lazy_init_multiple_waiters() -> Unit {
       log.write_string("waiter 3: \{r}\n")
     })
   })
-  let expected = (
+  let expected =
     #|start computing
     #|done computing
     #|waiter 1: 42
     #|waiter 2: 42
     #|waiter 3: 42
     #|
-  )
   if log.to_string() != expected {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("expected: " + expected + "\n")
@@ -1033,7 +1026,9 @@ async fn test_http_get_example() -> Unit {
     panic()
   }
   // Check that body contains expected HTML content
-  let body_str = String::from_array(body.iter().map(fn(b) { b.to_int().unsafe_to_char() }).collect())
+  let body_str = String::from_array(
+    body.iter().map(fn(b) { b.to_int().unsafe_to_char() }).collect(),
+  )
   if not(body_str.contains("<html")) {
     @stdio.stdout.write("FAILED\n")
     @stdio.stdout.write("body should contain '<html'\n")

@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/ev"
+package "mizchi/wasip2/internal/ev"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/io/poll"
-)
+import {
+  "mizchi/wasip2/wasi/io/poll",
+}
 
 // Values
 pub fn async_run(async () -> Unit) -> Result[Unit, Unit]
@@ -29,8 +29,8 @@ pub async fn suspend() -> Unit raise Cancelled
 pub async fn suspend_for_pollable(@poll.Pollable) -> Unit
 
 // Errors
+#derive(Show)
 pub(all) suberror Cancelled
-pub impl Show for Cancelled
 
 // Types and methods
 type Coroutine
@@ -44,4 +44,3 @@ pub impl Hash for Coroutine
 // Type aliases
 
 // Traits
-

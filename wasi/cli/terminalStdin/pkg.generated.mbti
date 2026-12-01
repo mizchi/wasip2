@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/cli/terminalStdin"
+package "mizchi/wasip2/wasi/cli/terminalStdin"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/cli/terminalInput"
-)
+import {
+  "mizchi/wasip2/wasi/cli/terminalInput",
+}
 
 // Values
 pub fn get_terminal_stdin() -> @terminalInput.TerminalInput?
@@ -15,4 +15,3 @@ pub fn get_terminal_stdin() -> @terminalInput.TerminalInput?
 // Type aliases
 
 // Traits
-

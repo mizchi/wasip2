@@ -1,11 +1,13 @@
 // Tests for MemFS
 
+///|
 test "create and read file" {
   let fs = MemFS::new()
   fs.write_string("/test.txt", "Hello, World!")
   assert_eq(fs.read_string("/test.txt"), "Hello, World!")
 }
 
+///|
 test "mkdir and list" {
   let fs = MemFS::new()
   fs.mkdir("/dir")
@@ -16,6 +18,7 @@ test "mkdir and list" {
   assert_eq(entries[0], "file.txt")
 }
 
+///|
 test "mkdir_p creates nested dirs" {
   let fs = MemFS::new()
   fs.mkdir_p("/a/b/c")
@@ -25,6 +28,7 @@ test "mkdir_p creates nested dirs" {
   assert_true(fs.is_dir("/a/b/c"))
 }
 
+///|
 test "symlink" {
   let fs = MemFS::new()
   fs.write_string("/target.txt", "target content")
@@ -34,6 +38,7 @@ test "symlink" {
   assert_eq(fs.read_string("/link.txt"), "target content")
 }
 
+///|
 test "absolute symlink" {
   let fs = MemFS::new()
   fs.mkdir("/dir")
@@ -43,6 +48,7 @@ test "absolute symlink" {
   assert_eq(fs.read_string("/link"), "content")
 }
 
+///|
 test "remove file" {
   let fs = MemFS::new()
   fs.write_string("/test.txt", "content")
@@ -52,6 +58,7 @@ test "remove file" {
   assert_false(fs.exists("/test.txt"))
 }
 
+///|
 test "rmdir" {
   let fs = MemFS::new()
   fs.mkdir("/empty_dir")
@@ -61,6 +68,7 @@ test "rmdir" {
   assert_false(fs.exists("/empty_dir"))
 }
 
+///|
 test "file size" {
   let fs = MemFS::new()
   fs.write_string("/test.txt", "12345")
@@ -68,6 +76,7 @@ test "file size" {
   assert_eq(fs.size("/test.txt"), Some(5))
 }
 
+///|
 test "is_file and is_dir" {
   let fs = MemFS::new()
   fs.mkdir("/dir")
@@ -80,6 +89,7 @@ test "is_file and is_dir" {
   assert_false(fs.is_dir("/file.txt"))
 }
 
+///|
 test "exists" {
   let fs = MemFS::new()
   fs.write_string("/exists.txt", "")
@@ -88,6 +98,7 @@ test "exists" {
   assert_false(fs.exists("/not_exists.txt"))
 }
 
+///|
 test "readdir on root" {
   let fs = MemFS::new()
   fs.mkdir("/dir1")
@@ -98,6 +109,7 @@ test "readdir on root" {
   assert_eq(entries.length(), 3)
 }
 
+///|
 test "default creates standard dirs" {
   let fs = MemFS::default()
 
@@ -106,6 +118,7 @@ test "default creates standard dirs" {
   assert_true(fs.is_dir("/tmp"))
 }
 
+///|
 test "path normalization with dots" {
   let fs = MemFS::new()
   fs.mkdir("/a")
@@ -117,6 +130,7 @@ test "path normalization with dots" {
   assert_eq(fs.read_string("/a/b/../b/file.txt"), "content")
 }
 
+///|
 test "overwrite file" {
   let fs = MemFS::new()
   fs.write_string("/test.txt", "first")
@@ -125,6 +139,7 @@ test "overwrite file" {
   assert_eq(fs.read_string("/test.txt"), "second")
 }
 
+///|
 test "total size tracking" {
   let fs = MemFS::new()
   fs.write_string("/a.txt", "12345")
@@ -136,6 +151,7 @@ test "total size tracking" {
   assert_eq(fs.total_size(), 3)
 }
 
+///|
 test "file count" {
   let fs = MemFS::new()
   fs.mkdir("/dir")

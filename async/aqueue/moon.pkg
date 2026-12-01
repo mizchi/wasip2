@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/deque",
+  "mizchi/wasip2/internal/ev",
+}
+
+options(
+  targets: { "aqueue.mbt": [ "wasm-gc", "wasm" ] },
+)

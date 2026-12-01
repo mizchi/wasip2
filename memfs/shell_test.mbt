@@ -1,5 +1,6 @@
 // Shell integration tests
 
+///|
 test "echo command" {
   let shell = Shell::default()
   let result = shell.exec_line("echo hello world")
@@ -7,6 +8,7 @@ test "echo command" {
   assert_eq(result.stdout, "hello world\n")
 }
 
+///|
 test "pwd command" {
   let shell = Shell::default()
   let result = shell.exec_line("pwd")
@@ -14,6 +16,7 @@ test "pwd command" {
   assert_eq(result.stdout, "/\n")
 }
 
+///|
 test "mkdir and ls" {
   let shell = Shell::default()
 
@@ -25,6 +28,7 @@ test "mkdir and ls" {
   assert_true(r2.stdout.find("testdir") is Some(_))
 }
 
+///|
 test "touch and cat" {
   let shell = Shell::default()
 
@@ -39,6 +43,7 @@ test "touch and cat" {
   assert_eq(result.stdout, "content here")
 }
 
+///|
 test "cd and pwd" {
   let shell = Shell::default()
 
@@ -49,6 +54,7 @@ test "cd and pwd" {
   assert_eq(result.stdout, "/subdir\n")
 }
 
+///|
 test "rm command" {
   let shell = Shell::default()
 
@@ -59,6 +65,7 @@ test "rm command" {
   assert_false(shell.get_ctx().get_fs().exists("/todelete.txt"))
 }
 
+///|
 test "export and env" {
   let shell = Shell::default()
 
@@ -66,6 +73,7 @@ test "export and env" {
   assert_eq(shell.get_ctx().getenv("MY_VAR"), Some("my_value"))
 }
 
+///|
 test "true and false" {
   let shell = Shell::default()
 
@@ -76,6 +84,7 @@ test "true and false" {
   assert_eq(r2.exit_code, 1)
 }
 
+///|
 test "command not found" {
   let shell = Shell::default()
   let result = shell.exec_line("nonexistent_cmd")
@@ -83,6 +92,7 @@ test "command not found" {
   assert_true(result.stderr.find("command not found") is Some(_))
 }
 
+///|
 test "script execution" {
   let shell = Shell::default()
 
@@ -102,6 +112,7 @@ test "script execution" {
   assert_true(shell.get_ctx().get_fs().exists("/project/lib.mbt"))
 }
 
+///|
 test "complex script" {
   let shell = Shell::default()
 
@@ -122,6 +133,7 @@ test "complex script" {
   assert_true(result.stdout.find("test") is Some(_))
 }
 
+///|
 test "quoted arguments" {
   let shell = Shell::default()
 
@@ -132,6 +144,7 @@ test "quoted arguments" {
   assert_eq(result2.stdout, "single quotes\n")
 }
 
+///|
 test "custom command registration" {
   let shell = Shell::default()
 
@@ -148,6 +161,7 @@ test "custom command registration" {
   assert_eq(result.stdout, "Hello, MoonBit!\n")
 }
 
+///|
 test "home directory" {
   let shell = Shell::default()
 
@@ -156,6 +170,7 @@ test "home directory" {
   assert_eq(result.stdout, "/home\n")
 }
 
+///|
 test "relative paths" {
   let shell = Shell::default()
 

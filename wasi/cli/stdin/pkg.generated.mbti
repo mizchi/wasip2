@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/cli/stdin"
+package "mizchi/wasip2/wasi/cli/stdin"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/io/streams"
-)
+import {
+  "mizchi/wasip2/wasi/io/streams",
+}
 
 // Values
 pub fn get_stdin() -> @streams.InputStream
@@ -15,4 +15,3 @@ pub fn get_stdin() -> @streams.InputStream
 // Type aliases
 
 // Traits
-

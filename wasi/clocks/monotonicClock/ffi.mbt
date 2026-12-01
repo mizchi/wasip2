@@ -10,8 +10,8 @@ fn wasmImportResolution() -> Int64 = "wasi:clocks/monotonic-clock@0.2.9" "resolu
 
 ///|
 #doc(hidden)
-fn wasmImportSubscribeInstant(p0 : Int64) -> Int = "wasi:clocks/monotonic-clock@0.2.9" "subscribe-instant"
+fn wasmImportSubscribeInstant(p0 : Int64) -> Int32 = "wasi:clocks/monotonic-clock@0.2.9" "subscribe-instant"
 
 ///|
 #doc(hidden)
-fn wasmImportSubscribeDuration(p0 : Int64) -> Int = "wasi:clocks/monotonic-clock@0.2.9" "subscribe-duration"
+fn wasmImportSubscribeDuration(p0 : Int64) -> Int32 = "wasi:clocks/monotonic-clock@0.2.9" "subscribe-duration"

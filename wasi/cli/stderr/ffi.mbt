@@ -2,4 +2,4 @@
 
 ///|
 #doc(hidden)
-fn wasmImportGetStderr() -> Int = "wasi:cli/stderr@0.2.9" "get-stderr"
+fn wasmImportGetStderr() -> Int32 = "wasi:cli/stderr@0.2.9" "get-stderr"

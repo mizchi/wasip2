@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/cli/environment"
+package "mizchi/wasip2/wasi/cli/environment"
 
 // Values
 pub fn get_arguments() -> Array[String]
@@ -15,4 +15,3 @@ pub fn initial_cwd() -> String?
 // Type aliases
 
 // Traits
-

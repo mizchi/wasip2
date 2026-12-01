@@ -1,34 +1,38 @@
 /// Simple shell interpreter for testing POSIX layer
 
+///|
 /// Command execution result
 pub struct ExecResult {
-  exit_code : Int
+  exit_code : Int32
   stdout : String
   stderr : String
 }
 
+///|
 /// Shell interpreter
 pub struct Shell {
   ctx : PosixContext
-  commands : Map[String, (PosixContext, Array[String], StringBuilder, StringBuilder) -> Int]
-  mut last_exit_code : Int
+  commands : Map[
+    String,
+    (PosixContext, Array[String], StringBuilder, StringBuilder) -> Int32,
+  ]
+  mut last_exit_code : Int32
 }
 
+///|
 pub fn Shell::new(ctx : PosixContext) -> Shell {
-  let shell : Shell = {
-    ctx,
-    commands: {},
-    last_exit_code: 0,
-  }
+  let shell : Shell = { ctx, commands: {}, last_exit_code: 0, }
   // Register built-in commands
   shell.register_builtins()
   shell
 }
 
+///|
 pub fn Shell::default() -> Shell {
   Shell::new(PosixContext::default())
 }
 
+///|
 fn Shell::register_builtins(self : Shell) -> Unit {
   self.commands.set("echo", cmd_echo)
   self.commands.set("cat", cmd_cat)
@@ -45,15 +49,17 @@ fn Shell::register_builtins(self : Shell) -> Unit {
   self.commands.set("env", cmd_env)
 }
 
+///|
 /// Register a custom command
 pub fn Shell::register(
   self : Shell,
   name : String,
-  handler : (PosixContext, Array[String], StringBuilder, StringBuilder) -> Int
+  handler : (PosixContext, Array[String], StringBuilder, StringBuilder) -> Int32,
 ) -> Unit {
   self.commands.set(name, handler)
 }
 
+///|
 /// Execute a single command line
 pub fn Shell::exec_line(self : Shell, line : String) -> ExecResult {
   let stdout = StringBuilder::new()
@@ -61,12 +67,12 @@ pub fn Shell::exec_line(self : Shell, line : String) -> ExecResult {
 
   let trimmed = trim_string(line)
   if trimmed.length() == 0 || trimmed.has_prefix("#") {
-    return { exit_code: 0, stdout: "", stderr: "" }
+    return { exit_code: 0, stdout: "", stderr: "", }
   }
 
   let parts = parse_command_line(trimmed)
   if parts.length() == 0 {
-    return { exit_code: 0, stdout: "", stderr: "" }
+    return { exit_code: 0, stdout: "", stderr: "", }
   }
 
   let cmd = parts[0]
@@ -81,13 +87,10 @@ pub fn Shell::exec_line(self : Shell, line : String) -> ExecResult {
   }
 
   self.last_exit_code = exit_code
-  {
-    exit_code,
-    stdout: stdout.to_string(),
-    stderr: stderr.to_string(),
-  }
+  { exit_code, stdout: stdout.to_string(), stderr: stderr.to_string(), }
 }
 
+///|
 /// Execute a script (multiple lines)
 pub fn Shell::exec_script(self : Shell, script : String) -> ExecResult {
   let stdout = StringBuilder::new()
@@ -102,9 +105,14 @@ pub fn Shell::exec_script(self : Shell, script : String) -> ExecResult {
     last_code = result.exit_code
   }
 
-  { exit_code: last_code, stdout: stdout.to_string(), stderr: stderr.to_string() }
+  {
+    exit_code: last_code,
+    stdout: stdout.to_string(),
+    stderr: stderr.to_string(),
+  }
 }
 
+///|
 /// Get the context
 pub fn Shell::get_ctx(self : Shell) -> PosixContext {
   self.ctx
@@ -112,23 +120,25 @@ pub fn Shell::get_ctx(self : Shell) -> PosixContext {
 
 // ============ Built-in Commands ============
 
+///|
 fn cmd_echo(
   _ctx : PosixContext,
   args : Array[String],
   stdout : StringBuilder,
-  _stderr : StringBuilder
-) -> Int {
+  _stderr : StringBuilder,
+) -> Int32 {
   stdout.write_string(args.join(" "))
   stdout.write_string("\n")
   0
 }
 
+///|
 fn cmd_cat(
   ctx : PosixContext,
   args : Array[String],
   stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   if args.length() == 0 {
     return 0
   }
@@ -147,12 +157,13 @@ fn cmd_cat(
   0
 }
 
+///|
 fn cmd_ls(
   ctx : PosixContext,
   args : Array[String],
   stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   let path = if args.length() > 0 { args[0] } else { "." }
   let abs_path = ctx.resolve_path(path)
 
@@ -171,23 +182,25 @@ fn cmd_ls(
   }
 }
 
+///|
 fn cmd_pwd(
   ctx : PosixContext,
   _args : Array[String],
   stdout : StringBuilder,
-  _stderr : StringBuilder
-) -> Int {
+  _stderr : StringBuilder,
+) -> Int32 {
   stdout.write_string(ctx.getcwd())
   stdout.write_string("\n")
   0
 }
 
+///|
 fn cmd_cd(
   ctx : PosixContext,
   args : Array[String],
   _stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   let path = if args.length() > 0 { args[0] } else { "~" }
   try {
     ctx.chdir(path)
@@ -200,21 +213,20 @@ fn cmd_cd(
   }
 }
 
+///|
 fn cmd_mkdir(
   ctx : PosixContext,
   args : Array[String],
   _stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   if args.length() == 0 {
     stderr.write_string("mkdir: missing operand\n")
     return 1
   }
   for path in args {
     let abs_path = ctx.resolve_path(path)
-    try {
-      ctx.get_fs().mkdir(abs_path)
-    } catch {
+    ctx.get_fs().mkdir(abs_path) catch {
       _ => {
         stderr.write_string("mkdir: cannot create directory '" + path + "'\n")
         return 1
@@ -224,12 +236,13 @@ fn cmd_mkdir(
   0
 }
 
+///|
 fn cmd_touch(
   ctx : PosixContext,
   args : Array[String],
   _stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   if args.length() == 0 {
     stderr.write_string("touch: missing operand\n")
     return 1
@@ -237,9 +250,7 @@ fn cmd_touch(
   for path in args {
     let abs_path = ctx.resolve_path(path)
     if not(ctx.get_fs().exists(abs_path)) {
-      try {
-        ctx.get_fs().write_string(abs_path, "")
-      } catch {
+      ctx.get_fs().write_string(abs_path, "") catch {
         _ => {
           stderr.write_string("touch: cannot touch '" + path + "'\n")
           return 1
@@ -250,21 +261,20 @@ fn cmd_touch(
   0
 }
 
+///|
 fn cmd_rm(
   ctx : PosixContext,
   args : Array[String],
   _stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   if args.length() == 0 {
     stderr.write_string("rm: missing operand\n")
     return 1
   }
   for path in args {
     let abs_path = ctx.resolve_path(path)
-    try {
-      ctx.get_fs().remove(abs_path)
-    } catch {
+    ctx.get_fs().remove(abs_path) catch {
       _ => {
         stderr.write_string("rm: cannot remove '" + path + "'\n")
         return 1
@@ -274,30 +284,33 @@ fn cmd_rm(
   0
 }
 
+///|
 fn cmd_true(
   _ctx : PosixContext,
   _args : Array[String],
   _stdout : StringBuilder,
-  _stderr : StringBuilder
-) -> Int {
+  _stderr : StringBuilder,
+) -> Int32 {
   0
 }
 
+///|
 fn cmd_false(
   _ctx : PosixContext,
   _args : Array[String],
   _stdout : StringBuilder,
-  _stderr : StringBuilder
-) -> Int {
+  _stderr : StringBuilder,
+) -> Int32 {
   1
 }
 
+///|
 fn cmd_exit(
   _ctx : PosixContext,
   args : Array[String],
   _stdout : StringBuilder,
-  _stderr : StringBuilder
-) -> Int {
+  _stderr : StringBuilder,
+) -> Int32 {
   if args.length() > 0 {
     parse_int_simple(args[0])
   } else {
@@ -305,7 +318,8 @@ fn cmd_exit(
   }
 }
 
-fn parse_int_simple(s : String) -> Int {
+///|
+fn parse_int_simple(s : String) -> Int32 {
   let mut result = 0
   let mut negative = false
   let mut started = false
@@ -320,15 +334,20 @@ fn parse_int_simple(s : String) -> Int {
     }
   }
 
-  if negative { -result } else { result }
+  if negative {
+    -result
+  } else {
+    result
+  }
 }
 
+///|
 fn cmd_export(
   ctx : PosixContext,
   args : Array[String],
   _stdout : StringBuilder,
-  stderr : StringBuilder
-) -> Int {
+  stderr : StringBuilder,
+) -> Int32 {
   for arg in args {
     match arg.find("=") {
       Some(i) => {
@@ -345,19 +364,18 @@ fn cmd_export(
   0
 }
 
+///|
 fn cmd_env(
   ctx : PosixContext,
   _args : Array[String],
   stdout : StringBuilder,
-  _stderr : StringBuilder
-) -> Int {
+  _stderr : StringBuilder,
+) -> Int32 {
   // Print known environment variables
   let vars = ["HOME", "PATH", "USER", "SHELL", "PWD"]
   for name in vars {
     match ctx.getenv(name) {
-      Some(value) => {
-        stdout.write_string(name + "=" + value + "\n")
-      }
+      Some(value) => stdout.write_string(name + "=" + value + "\n")
       None => ()
     }
   }
@@ -366,6 +384,7 @@ fn cmd_env(
 
 // ============ Helpers ============
 
+///|
 fn parse_command_line(line : String) -> Array[String] {
   let result : Array[String] = []
   let current = StringBuilder::new()
@@ -399,6 +418,7 @@ fn parse_command_line(line : String) -> Array[String] {
   result
 }
 
+///|
 fn split_lines(s : String) -> Array[String] {
   let result : Array[String] = []
   let current = StringBuilder::new()
@@ -419,6 +439,7 @@ fn split_lines(s : String) -> Array[String] {
   result
 }
 
+///|
 fn trim_string(s : String) -> String {
   let chars = s.to_array()
   let mut start = 0
@@ -447,7 +468,12 @@ fn trim_string(s : String) -> String {
   substring_range(s, start, end)
 }
 
-fn array_slice(arr : Array[String], start : Int, end : Int) -> Array[String] {
+///|
+fn array_slice(
+  arr : Array[String],
+  start : Int32,
+  end : Int32,
+) -> Array[String] {
   let result : Array[String] = []
   for i in start..<end {
     result.push(arr[i])
@@ -455,7 +481,8 @@ fn array_slice(arr : Array[String], start : Int, end : Int) -> Array[String] {
   result
 }
 
-fn substring_range(s : String, start : Int, end : Int) -> String {
+///|
+fn substring_range(s : String, start : Int32, end : Int32) -> String {
   let chars = s.to_array()
   let result = StringBuilder::new()
   for i in start..<end {

@@ -1,0 +1,17 @@
+import {
+  "mizchi/wasip2/internal/ev",
+  "mizchi/wasip2/async/io",
+  "mizchi/wasip2/wasi/io/streams",
+  "mizchi/wasip2/wasi/cli/stdin",
+  "mizchi/wasip2/wasi/cli/stdout",
+  "mizchi/wasip2/wasi/cli/stderr",
+  "moonbitlang/core/cmp",
+}
+
+options(
+  targets: {
+    "stdio.mbt": [ "wasm-gc", "wasm" ],
+    "unimplemented.mbt": [ "wasm-gc", "wasm" ],
+    "unimplemented_test.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

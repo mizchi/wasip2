@@ -1,0 +1,18 @@
+import {
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "mizchi/wasip2/internal/ev",
+  "mizchi/wasip2/internal/io_buffer",
+}
+
+options(
+  targets: {
+    "buffered_reader.mbt": [ "wasm-gc", "wasm" ],
+    "buffered_writer.mbt": [ "wasm-gc", "wasm" ],
+    "data.mbt": [ "wasm-gc", "wasm" ],
+    "pipe.mbt": [ "wasm-gc", "wasm" ],
+    "reader.mbt": [ "wasm-gc", "wasm" ],
+    "writer.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

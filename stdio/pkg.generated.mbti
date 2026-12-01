@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/stdio"
+package "mizchi/wasip2/stdio"
 
-import(
-  "peter-jerry-ye/wasip2/async/io"
-)
+import {
+  "mizchi/wasip2/async/io",
+}
 
 // Values
 pub let stderr : Output
@@ -19,9 +19,9 @@ type Input
 pub impl @io.Reader for Input
 
 type Output
+pub async fn Output::write(Self, &@io.Data) -> Unit
 pub impl @io.Writer for Output
 
 // Type aliases
 
 // Traits
-

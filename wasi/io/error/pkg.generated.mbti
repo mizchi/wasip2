@@ -1,18 +1,18 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/io/error"
+package "mizchi/wasip2/wasi/io/error"
 
 // Values
 
 // Errors
-pub(all) suberror Error_ Int
+#derive(Eq, Show)
+pub(all) suberror Error_ {
+  Error_(Int32)
+}
 pub fn Error_::drop(Self) -> Unit
 pub fn Error_::to_debug_string(Self) -> String
-pub impl Eq for Error_
-pub impl Show for Error_
 
 // Types and methods
 
 // Type aliases
 
 // Traits
-

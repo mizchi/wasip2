@@ -13,7 +13,8 @@
 // limitations under the License.
 
 ///|
-pub suberror TimeoutError derive(Show)
+#derive(Show)
+pub suberror TimeoutError
 
 ///|
 /// `with_timeout(timeout, f)` run the async function `f`.
@@ -27,7 +28,7 @@ pub suberror TimeoutError derive(Show)
 ///   `with_timeout` will fail with `TimeoutError`,
 ///   or the value of `error`, if explicitly specified.
 pub async fn[X] with_timeout(
-  time : Int,
+  time : Int32,
   f : async () -> X,
   error~ : Error = TimeoutError,
 ) -> X {
@@ -50,7 +51,7 @@ pub async fn[X] with_timeout(
 ///
 /// - If `f` is still running after `timeout` milliseconds,
 /// ` with_timeout_opt` will return `None` immediately, and `f` will be cancelled.
-pub async fn[X] with_timeout_opt(time : Int, f : async () -> X) -> X? {
+pub async fn[X] with_timeout_opt(time : Int32, f : async () -> X) -> X? {
   with_task_group(fn(group) {
     group.spawn_bg(no_wait=true, fn() {
       @wasip2.sleep(time)

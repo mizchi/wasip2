@@ -1,0 +1,8 @@
+import {
+  "mizchi/wasip2/internal/ev",
+  "mizchi/wasip2/wasi/clocks/monotonicClock",
+}
+
+options(
+  targets: { "top.mbt": [ "wasm-gc", "wasm" ] },
+)

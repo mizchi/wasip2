@@ -1,0 +1,8 @@
+warnings = "-27-44"
+
+options(
+  targets: {
+    "ffi.mbt": [ "wasm-gc", "wasm" ],
+    "top.mbt": [ "wasm-gc", "wasm" ],
+  },
+)

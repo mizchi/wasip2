@@ -2,6 +2,6 @@
 
 ///|
 pub fn get_stderr() -> @streams.OutputStream {
-  let result : Int = wasmImportGetStderr()
+  let result : Int32 = wasmImportGetStderr()
   return @streams.OutputStream::OutputStream(result)
 }

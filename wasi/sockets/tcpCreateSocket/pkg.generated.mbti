@@ -1,10 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/sockets/tcpCreateSocket"
+package "mizchi/wasip2/wasi/sockets/tcpCreateSocket"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/sockets/network"
-  "peter-jerry-ye/wasip2/internal/wasi/sockets/tcp"
-)
+import {
+  "mizchi/wasip2/wasi/sockets/network",
+  "mizchi/wasip2/wasi/sockets/tcp",
+}
 
 // Values
 pub fn create_tcp_socket(@network.IpAddressFamily) -> Result[@tcp.TcpSocket, @network.ErrorCode]
@@ -16,4 +16,3 @@ pub fn create_tcp_socket(@network.IpAddressFamily) -> Result[@tcp.TcpSocket, @ne
 // Type aliases
 
 // Traits
-

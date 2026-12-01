@@ -1,23 +1,25 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/async/io"
+package "mizchi/wasip2/async/io"
+
+import {
+  "moonbitlang/core/json",
+}
 
 // Values
 pub fn pipe() -> (PipeRead, PipeWrite)
 
 // Errors
+#derive(Show, @json.ToJson)
 pub suberror PipeClosed
-pub impl Show for PipeClosed
-pub impl ToJson for PipeClosed
 
+#derive(Show, @json.ToJson)
 pub(all) suberror ReaderClosed
-pub impl Show for ReaderClosed
-pub impl ToJson for ReaderClosed
 
 // Types and methods
 type BufferedWriter[W]
-pub fn[W] BufferedWriter::capacity(Self[W]) -> Int
+pub fn[W] BufferedWriter::capacity(Self[W]) -> Int32
 pub async fn[W : Writer] BufferedWriter::flush(Self[W]) -> Unit
-pub fn[W] BufferedWriter::new(W, size? : Int) -> Self[W]
+pub fn[W] BufferedWriter::new(W, size? : Int32) -> Self[W]
 pub impl[W : Writer] Writer for BufferedWriter[W]
 
 pub(all) enum Encoding {
@@ -41,29 +43,28 @@ pub fn ReaderBuffer::new() -> Self
 trait Data
 pub impl Data for String
 pub impl Data for Bytes
-pub impl Data for Json
+pub impl Data for @json.Json
 pub impl Data for BytesView
 pub impl Data for StringView
 pub fn &Data::binary(Self) -> Bytes
-pub fn &Data::json(Self) -> Json raise
+pub fn &Data::json(Self) -> @json.Json raise
 pub fn &Data::text(Self) -> String raise
 
 pub(open) trait Reader {
-  _get_internal_buffer(Self) -> ReaderBuffer
-  async _direct_read(Self, FixedArray[Byte], offset~ : Int, max_len~ : Int) -> Int
-  async read(Self, FixedArray[Byte], offset? : Int, max_len? : Int) -> Int = _
-  async drop(Self, Int) -> Int = _
-  async read_exactly(Self, Int) -> Bytes = _
-  async read_some(Self, max_len? : Int) -> Bytes? = _
-  async read_all(Self) -> &Data = _
-  async read_until(Self, StringView) -> String? = _
+  fn _get_internal_buffer(Self) -> ReaderBuffer
+  async fn _direct_read(Self, FixedArray[Byte], offset~ : Int32, max_len~ : Int32) -> Int32
+  async fn read(Self, FixedArray[Byte], offset? : Int32, max_len? : Int32) -> Int32 = _
+  async fn drop(Self, Int32) -> Int32 = _
+  async fn read_exactly(Self, Int32) -> Bytes = _
+  async fn read_some(Self, max_len? : Int32) -> Bytes? = _
+  async fn read_all(Self) -> &Data = _
+  async fn read_until(Self, StringView) -> String? = _
 }
 
 pub(open) trait Writer {
-  async write_once(Self, Bytes, offset~ : Int, len~ : Int) -> Int
-  async write(Self, &Data) -> Unit = _
-  async write_reader(Self, &Reader) -> Unit = _
+  async fn write_once(Self, Bytes, offset~ : Int32, len~ : Int32) -> Int32
+  async fn write(Self, &Data) -> Unit = _
+  async fn write_reader(Self, &Reader) -> Unit = _
   #deprecated
-  async write_string(Self, StringView, encoding~ : Encoding) -> Unit = _
+  async fn write_string(Self, StringView, encoding~ : Encoding) -> Unit = _
 }
-

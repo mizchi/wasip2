@@ -21,43 +21,43 @@
 /// - `String` and `StringView`, for string (UTF8 encoded)
 /// - `Json` for JSON string (UTF8 encoded)
 trait Data {
-  to_bytesview(Self) -> BytesView = _
-  to_bytes(Self) -> Bytes
+  fn to_bytesview(Self) -> BytesView = _
+  fn to_bytes(Self) -> Bytes
 }
 
 ///|
-impl Data with to_bytesview(self) {
+impl Data with fn to_bytesview(self) {
   self.to_bytes()[:]
 }
 
 ///|
-pub impl Data for Bytes with to_bytes(self) {
+pub impl Data for Bytes with fn to_bytes(self) {
   self
 }
 
 ///|
-pub impl Data for BytesView with to_bytes(self) {
+pub impl Data for BytesView with fn to_bytes(self) {
   self.to_bytes()
 }
 
 ///|
-pub impl Data for BytesView with to_bytesview(self) {
+pub impl Data for BytesView with fn to_bytesview(self) {
   self
 }
 
 ///|
-pub impl Data for String with to_bytes(self) {
-  @encoding/utf8.encode(self)
+pub impl Data for String with fn to_bytes(self) {
+  @utf8.encode(self)
 }
 
 ///|
-pub impl Data for StringView with to_bytes(self) {
-  @encoding/utf8.encode(self)
+pub impl Data for StringView with fn to_bytes(self) {
+  @utf8.encode(self)
 }
 
 ///|
-pub impl Data for Json with to_bytes(self) {
-  @encoding/utf8.encode(self.stringify())
+pub impl Data for Json with fn to_bytes(self) {
+  @utf8.encode(self.stringify())
 }
 
 // ==============================================================================
@@ -84,7 +84,7 @@ pub fn &Data::binary(self : &Data) -> Bytes {
 /// Calling this method will cause string decoding,
 /// so user should avoid calling `.text()` more than once.
 pub fn &Data::text(self : &Data) -> String raise {
-  self.to_bytes() |> @encoding/utf8.decode
+  self.to_bytes() |> @utf8.decode
 }
 
 ///|
@@ -93,5 +93,5 @@ pub fn &Data::text(self : &Data) -> String raise {
 /// Calling this method will cause string decoding and json parsing,
 /// so user should avoid calling `.json()` more than once.
 pub fn &Data::json(self : &Data) -> Json raise {
-  self.to_bytes() |> @encoding/utf8.decode |> @json.parse
+  self.to_bytes() |> @utf8.decode |> @json.parse
 }

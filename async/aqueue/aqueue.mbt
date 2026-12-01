@@ -43,9 +43,9 @@ priv struct Writer[X] {
 ///   will be silently discarded.
 pub(all) enum Kind {
   Unbounded
-  Blocking(Int)
-  DiscardOldest(Int)
-  DiscardLatest(Int)
+  Blocking(Int32)
+  DiscardOldest(Int32)
+  DiscardLatest(Int32)
 }
 
 ///|
@@ -207,10 +207,7 @@ pub async fn[X] Queue::get(self : Queue[X]) -> X {
   if self.try_get() is Some(data) {
     return data
   }
-  let reader = Reader::{
-    value: None,
-    coro: Some(@ev.current_coroutine()),
-  }
+  let reader = Reader::{ value: None, coro: Some(@ev.current_coroutine()), }
   self.readers.push_back(reader)
   @ev.suspend() catch {
     _ if reader.value is Some(value) =>
@@ -250,7 +247,7 @@ pub fn[X] Queue::try_get(self : Queue[X]) -> X? raise {
     loop self.writers.pop_front() {
       None => ()
       Some({ coro: None, .. }) => continue self.writers.pop_front()
-      Some({ coro: Some(coro), value } as writer) => {
+      Some({ coro: Some(coro), value, } as writer) => {
         self.buffer.push_back(value)
         coro.wake()
         writer.coro = None
@@ -263,7 +260,8 @@ pub fn[X] Queue::try_get(self : Queue[X]) -> X? raise {
 }
 
 ///|
-pub suberror QueueAlreadyClosed derive(Show)
+#derive(Show)
+pub suberror QueueAlreadyClosed
 
 ///|
 /// Close an async queue. After the queue is closed:

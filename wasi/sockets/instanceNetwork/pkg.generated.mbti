@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/sockets/instanceNetwork"
+package "mizchi/wasip2/wasi/sockets/instanceNetwork"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/sockets/network"
-)
+import {
+  "mizchi/wasip2/wasi/sockets/network",
+}
 
 // Values
 pub fn instance_network() -> @network.Network
@@ -15,4 +15,3 @@ pub fn instance_network() -> @network.Network
 // Type aliases
 
 // Traits
-

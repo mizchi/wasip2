@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/random/insecureSeed"
+package "mizchi/wasip2/wasi/random/insecureSeed"
 
 // Values
 pub fn insecure_seed() -> (UInt64, UInt64)
@@ -11,4 +11,3 @@ pub fn insecure_seed() -> (UInt64, UInt64)
 // Type aliases
 
 // Traits
-

@@ -1,9 +1,9 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "peter-jerry-ye/wasip2/internal/wasi/clocks/monotonicClock"
+package "mizchi/wasip2/wasi/clocks/monotonicClock"
 
-import(
-  "peter-jerry-ye/wasip2/internal/wasi/io/poll"
-)
+import {
+  "mizchi/wasip2/wasi/io/poll",
+}
 
 // Values
 pub fn now() -> UInt64
@@ -21,4 +21,3 @@ pub fn subscribe_instant(UInt64) -> @poll.Pollable
 // Type aliases
 
 // Traits
-

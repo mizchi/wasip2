@@ -19,9 +19,9 @@ priv enum PipeReader {
   HasReader(
     coro~ : @ev.Coroutine,
     buf~ : FixedArray[Byte],
-    offset~ : Int,
-    max_len~ : Int,
-    mut result~ : Int
+    offset~ : Int32,
+    max_len~ : Int32,
+    mut result~ : Int32,
   )
 }
 
@@ -32,9 +32,9 @@ priv enum PipeWriter {
   HasWriter(
     coro~ : @ev.Coroutine,
     buf~ : Bytes,
-    offset~ : Int,
-    len~ : Int,
-    mut result~ : Int
+    offset~ : Int32,
+    len~ : Int32,
+    mut result~ : Int32,
   )
 }
 
@@ -60,7 +60,7 @@ struct PipeWrite(Pipe)
 /// Data written to the write end can be obtained from the read end.
 /// Useful for testing and converting writer-based function to reader.
 pub fn pipe() -> (PipeRead, PipeWrite) {
-  let p = { reader: NoReader, writer: NoWriter, read_buf: ReaderBuffer::new() }
+  let p = { reader: NoReader, writer: NoWriter, read_buf: ReaderBuffer::new(), }
   (PipeRead(p), PipeWrite(p))
 }
 
@@ -91,7 +91,7 @@ pub fn PipeWrite::close(self : PipeWrite) -> Unit {
 ///|
 /// Read data from a pipe. The data come from the write end of the pipe.
 /// Data transfer only happen when reader and writer are present at the same time.
-pub impl Reader for PipeRead with _direct_read(self, dst, offset~, max_len~) {
+pub impl Reader for PipeRead with fn _direct_read(self, dst, offset~, max_len~) {
   let PipeRead(self) = self
   guard self.reader is NoReader
   match self.writer {
@@ -117,7 +117,7 @@ pub impl Reader for PipeRead with _direct_read(self, dst, offset~, max_len~) {
 }
 
 ///|
-pub impl Reader for PipeRead with _get_internal_buffer(self) {
+pub impl Reader for PipeRead with fn _get_internal_buffer(self) {
   let PipeRead(self) = self
   self.read_buf
 }
@@ -125,12 +125,13 @@ pub impl Reader for PipeRead with _get_internal_buffer(self) {
 ///|
 /// This error will be raised when
 /// writing to a pipe whose read end is already closed.
-pub suberror PipeClosed derive(Show, ToJson)
+#derive(Show, ToJson)
+pub suberror PipeClosed
 
 ///|
 /// Write data to a pipe. The data can be read from the read end of the pipe.
 /// Data transfer only happen when reader and writer are present at the same time.
-pub impl Writer for PipeWrite with write_once(self, buf, offset~, len~) {
+pub impl Writer for PipeWrite with fn write_once(self, buf, offset~, len~) {
   let PipeWrite(self) = self
   guard self.writer is NoWriter
   match self.reader {
